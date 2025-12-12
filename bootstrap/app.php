@@ -11,15 +11,18 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+
+        // 🔹 Global Middleware (every request)
+        $middleware->append([
+            \App\Http\Middleware\CheckLicenseExpiry::class,
+        ]);
+
+        // 🔹 Middleware Aliases
+        $middleware->alias([
+            'verify.signature' => \App\Http\Middleware\VerifySignature::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
-    })->create();
-
-$app->withFacades();
-$app->withEloquent();
-
-$app->middleware([
-    App\Http\Middleware\CheckLicenseExpiry::class,
-]);
+    })
+    ->create();
