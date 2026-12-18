@@ -62,11 +62,11 @@
             <!-- Form -->
             <form id="reportForm" method="GET" action="{{ route('sales.view') }}">
                 <div class="mb-3">
-                    <label for="customer_name" class="form-label fw-bold text-dark">Customer Name:</label>
-                    <select class="form-control border-dark" name="customer_name" id="customer_name" required>
+                    <label for="customer_id" class="form-label fw-bold text-dark">Customer Name:</label>
+                    <select class="form-control border-dark" name="customer_id" id="customer_id" required>
                         <option value="">-- Select Customer --</option>
                         @foreach($customers as $customer)
-                        <option value="{{ $customer->customer_name }}">{{ $customer->customer_name }}</option>
+                        <option value="{{ $customer->id }}">{{ $customer->customer_name }}</option>
                         @endforeach
                     </select>
                 </div>

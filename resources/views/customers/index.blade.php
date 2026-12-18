@@ -6,6 +6,13 @@
             </div>
             <br>
 
+            @if(session('success'))
+                <div class="alert alert-success text-center fw-bold shadow-sm">{{ session('success') }}</div>
+            @endif
+            @if(session('error'))
+                <div class="alert alert-danger text-center fw-bold shadow-sm">{{ session('error') }}</div>
+            @endif
+
             <!-- Search Bar (Live AJAX) -->
             <div class="mb-4">
                 <div class="d-flex align-items-center bg-white shadow rounded-pill px-3 py-2"
@@ -65,7 +72,7 @@
         </div>
 
         <!-- Pagination Links -->
-        <div class="mt-3">
+        <div class="mt-3" id="paginationContainer">
             {{ $customers->links('pagination::bootstrap-5') }}
         </div>
     </div>
@@ -82,12 +89,20 @@
         document.addEventListener("DOMContentLoaded", function () {
             const searchInput = document.getElementById("searchInput");
             const tableBody = document.getElementById("customersTableBody");
+            const paginationContainer = document.getElementById("paginationContainer");
+            const csrfToken = "{{ csrf_token() }}";
+
+            function escapeHtml(value) {
+                return String(value ?? '').replace(/[&<>"']/g, function (ch) {
+                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[ch];
+                });
+            }
 
             let timer;
             searchInput.addEventListener("keyup", function () {
                 clearTimeout(timer);
                 timer = setTimeout(() => {
-                    fetch(`{{ route('customers.index') }}?search=${searchInput.value}`, {
+                    fetch(`{{ route('customers.index') }}?search=${encodeURIComponent(searchInput.value)}`, {
                         headers: { "X-Requested-With": "XMLHttpRequest" }
                     })
                     .then(res => res.json())
@@ -99,15 +114,15 @@
                                 tableBody.innerHTML += `
                                     <tr>
                                         <td>${serial++}</td>
-                                        <td>${customer.customer_name}</td>
-                                        <td>${customer.description ?? '-'}</td>
-                                        <td>${customer.starting_date ?? '-'}</td>
+                                        <td>${escapeHtml(customer.customer_name)}</td>
+                                        <td>${escapeHtml(customer.description ?? '-')}</td>
+                                        <td>${escapeHtml(customer.starting_date ?? '-')}</td>
                                         <td class="text-center">
                                             <a href="/customers/${customer.id}" class="btn btn-info btn-sm">Show</a>
                                             <a href="/customers/${customer.id}/edit" class="btn btn-warning btn-sm">Edit</a>
                                             <form action="/customers/${customer.id}" method="POST" class="d-inline">
-                                                @csrf
-                                                @method('DELETE')
+                                                <input type="hidden" name="_token" value="${csrfToken}">
+                                                <input type="hidden" name="_method" value="DELETE">
                                                 <button type="submit" class="btn btn-danger btn-sm"
                                                     onclick="return confirm('Are you sure to delete this customer?')">
                                                     Delete
@@ -117,6 +132,9 @@
                                     </tr>
                                 `;
                             });
+                            if (data.pagination) {
+                                paginationContainer.innerHTML = data.pagination;
+                            }
                         } else {
                             tableBody.innerHTML = `
                                 <tr>

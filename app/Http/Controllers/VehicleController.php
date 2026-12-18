@@ -2,79 +2,137 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Customer;
 use App\Models\Vehicle;
 use Illuminate\Http\Request;
 
 class VehicleController extends Controller
 {
-  public function index(Request $request)
-{
-    $query = Vehicle::query();
+    public function index(Request $request)
+    {
+        $request->validate([
+            'search' => 'nullable|string|max:255',
+        ]);
 
-    if ($request->has('search')) {
-        $search = $request->search;
-        $query->where('customer_name', 'LIKE', "%{$search}%");
-    }
+        $query = Vehicle::with('customer');
 
-    $vehicles = $query->orderBy('id', 'desc')->paginate(4);
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('customer_name', 'like', "%{$search}%")
+                    ->orWhere('vehicle_number', 'like', "%{$search}%")
+                    ->orWhereHas('customer', fn ($sub) => $sub->where('customer_name', 'like', "%{$search}%"));
+            });
+        }
 
-    if ($request->ajax()) {
+        $vehicles = $query->orderBy('id', 'desc')->paginate(15)->withQueryString();
+
         return view('vehicles.index', compact('vehicles'));
     }
 
-    return view('vehicles.index', compact('vehicles'));
-}
-
     public function create()
     {
-        return view('vehicles.create');
+        $customers = Customer::orderBy('customer_name')->get();
+
+        return view('vehicles.create', compact('customers'));
     }
 
     public function store(Request $request)
     {
-        $request->validate([
-            'customer_name' => 'required|string|max:255',
-            'vehicle_number' => 'required|string|max:100|unique:vehicles',
+        $validated = $this->validatedVehicle($request);
+        $customer = Customer::findOrFail($validated['customer_id']);
+
+        Vehicle::create([
+            'customer_id' => $customer->id,
+            'customer_name' => $customer->customer_name,
+            'vehicle_number' => trim($validated['vehicle_number']),
         ]);
 
-        Vehicle::create($request->all());
         return redirect()->route('vehicles.create')->with('success', 'Vehicle added successfully.');
     }
 
     public function show(Vehicle $vehicle)
     {
-        return view('vehicles.show', compact('vehicle'));
+        $vehicle->load('customer');
+        $recentSales = $vehicle->sales()
+            ->with(['bill', 'product'])
+            ->latest('issue_date')
+            ->latest('id')
+            ->take(8)
+            ->get();
+
+        // Legacy sales may carry only the vehicle-number snapshot.
+        if ($recentSales->isEmpty()) {
+            $recentSales = \App\Models\Sale::with(['bill', 'product'])
+                ->where('vehicle_number', $vehicle->vehicle_number)
+                ->latest('issue_date')
+                ->latest('id')
+                ->take(8)
+                ->get();
+        }
+
+        return view('vehicles.show', compact('vehicle', 'recentSales'));
     }
 
     public function edit(Vehicle $vehicle)
     {
-        return view('vehicles.edit', compact('vehicle'));
+        $customers = Customer::orderBy('customer_name')->get();
+
+        return view('vehicles.edit', compact('vehicle', 'customers'));
     }
 
     public function update(Request $request, Vehicle $vehicle)
     {
-        $request->validate([
-            'customer_name' => 'required|string|max:255',
-            'vehicle_number' => 'required|string|max:100|unique:vehicles,vehicle_number,' . $vehicle->id,
+        $validated = $this->validatedVehicle($request, $vehicle);
+        $customer = Customer::findOrFail($validated['customer_id']);
+
+        $vehicle->update([
+            'customer_id' => $customer->id,
+            'customer_name' => $customer->customer_name,
+            'vehicle_number' => trim($validated['vehicle_number']),
         ]);
 
-        $vehicle->update($request->all());
         return redirect()->route('vehicles.index')->with('success', 'Vehicle updated successfully.');
     }
 
     public function destroy(Vehicle $vehicle)
     {
         $vehicle->delete();
+
         return redirect()->route('vehicles.index')->with('success', 'Vehicle deleted successfully.');
     }
 
-  
-
- // ✅ FIXED: Single method for getting vehicles by customer
-    public function getVehiclesByCustomer($customer_name)
+    /**
+     * Vehicles for a customer. Accepts the customer ID (new UI) and
+     * still accepts a customer name (older links). Legacy vehicles
+     * that carry only the name snapshot are included by name match.
+     */
+    public function getVehiclesByCustomer($customer)
     {
-        $vehicles = Vehicle::where('customer_name', $customer_name)->get(['id', 'vehicle_number']);
+        if (is_numeric($customer) && ($model = Customer::find($customer))) {
+            $vehicles = Vehicle::where(function ($q) use ($model) {
+                $q->where('customer_id', $model->id)
+                    ->orWhere(function ($sub) use ($model) {
+                        $sub->whereNull('customer_id')
+                            ->whereRaw('LOWER(TRIM(customer_name)) = ?', [mb_strtolower(trim($model->customer_name))]);
+                    });
+            })->orderBy('vehicle_number')->get(['id', 'vehicle_number', 'customer_id']);
+        } else {
+            $vehicles = Vehicle::where('customer_name', $customer)
+                ->orderBy('vehicle_number')
+                ->get(['id', 'vehicle_number', 'customer_id']);
+        }
+
         return response()->json($vehicles);
     }
 
+    private function validatedVehicle(Request $request, ?Vehicle $vehicle = null): array
+    {
+        $unique = 'unique:vehicles,vehicle_number'.($vehicle ? ",{$vehicle->id}" : '');
+
+        return $request->validate([
+            'customer_id' => 'required|integer|exists:customers,id',
+            'vehicle_number' => "required|string|max:100|{$unique}",
+        ]);
+    }
 }

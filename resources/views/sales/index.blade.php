@@ -116,14 +116,21 @@
                 </a>
             </div>
 
-            <!-- Search Bar -->
-            <div class="d-flex align-items-center gap-2 mb-4">
-                <input type="text" id="searchInput" placeholder="Search by Customer Name or ID...">
-            </div>
+            <!-- Search Bar (server-side) -->
+            <form method="GET" action="{{ route('sales.index') }}" class="d-flex align-items-center gap-2 mb-4">
+                <input type="text" id="searchInput" name="search" value="{{ request('search') }}" placeholder="Search by Bill No, Customer, Vehicle, Product...">
+                <button type="submit" class="btn btn-gold">Search</button>
+                <a href="{{ route('sales.index') }}" class="btn btn-outline-secondary">Reset</a>
+            </form>
 
             @if(session('success'))
                 <div class="alert alert-success text-center fw-bold shadow-sm">
                     {{ session('success') }}
+                </div>
+            @endif
+            @if(session('error'))
+                <div class="alert alert-danger text-center fw-bold shadow-sm">
+                    {{ session('error') }}
                 </div>
             @endif
 
@@ -132,6 +139,7 @@
                     <thead>
                         <tr>
                             <th>S.No</th>
+                            <th>Bill No</th>
                             <th>Entry Date</th>
                             <th>Bill Month</th>
                             <th>Bill Year</th>
@@ -150,12 +158,19 @@
                         @forelse($sales as $sale)
                             <tr>
                                 <td>{{ ($sales->currentPage()-1)*$sales->perPage() + $loop->iteration }}</td>
+                                <td>
+                                    @if($sale->bill)
+                                        <a href="{{ route('bills.show', $sale->bill) }}">{{ $sale->bill->bill_no }}</a>
+                                    @else
+                                        -
+                                    @endif
+                                </td>
                                 <td>{{ $sale->entry_date ?? '-' }}</td>
                                 <td>{{ $sale->bill_month ?? '-' }}</td>
                                 <td>{{ $sale->bill_year ?? '-' }}</td>
                                 <td>{{ $sale->issue_date ?? '-' }}</td>
-                                <td>{{ $sale->customer_name ?? '-' }}</td>
-                                <td>{{ $sale->vehicle_number ?? '-' }}</td>
+                                <td>{{ $sale->display_customer_name }}</td>
+                                <td>{{ $sale->display_vehicle_number ?? '-' }}</td>
 
                                 <td>{{ $sale->head->head_name ?? '-' }}</td>
                                 <td>{{ $sale->product->product_name ?? '-' }}</td>
@@ -163,6 +178,9 @@
                                 <td>{{ number_format($sale->rate,2) }}</td>
                                 <td>{{ number_format($sale->total_amount ?? ($sale->quantity * $sale->rate),2) }}</td>
                                 <td class="d-flex justify-content-center gap-1">
+                                    <a href="{{ route('sales.show', $sale->id) }}" class="btn btn-sm btn-info">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
                                     <a href="{{ route('sales.edit', $sale->id) }}" class="btn btn-sm btn-edit">
                                         <i class="fas fa-edit"></i>
                                     </a>
@@ -178,7 +196,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="13" class="text-center fw-bold text-muted">No sales found 💸</td>
+                                <td colspan="14" class="text-center fw-bold text-muted">No sales found 💸</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -191,22 +209,5 @@
         </div>
     </div>
 
-    <script>
-        const searchInput = document.getElementById('searchInput');
-        const tableRows = document.querySelectorAll('#salesTable tbody tr');
 
-        searchInput.addEventListener('keyup', function() {
-            const searchText = this.value.toLowerCase();
-
-            tableRows.forEach(row => {
-                let match = false;
-                row.querySelectorAll('td').forEach(td => {
-                    if (td.textContent.toLowerCase().includes(searchText)) {
-                        match = true;
-                    }
-                });
-                row.style.display = match ? '' : 'none';
-            });
-        });
-    </script>
 </x-master>

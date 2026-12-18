@@ -11,23 +11,21 @@ class CustomerController extends Controller
     {
         $query = Customer::query();
 
-        // Search by name or ID
+        // Server-side search by name or ID (across all pages)
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where('customer_name', 'like', "%{$search}%")
-                  ->orWhere('id', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->where('customer_name', 'like', "%{$search}%")
+                    ->orWhere('id', 'like', "%{$search}%");
+            });
         }
 
-        // Pagination: 10 items per page
-        $customers = $query->latest()->paginate(10);
+        $customers = $query->latest()->paginate(15)->withQueryString();
 
-        // Preserve search query in pagination links
-        $customers->appends($request->all());
-
-        // AJAX response
         if ($request->ajax()) {
             return response()->json([
-                'customers' => $customers->items() // return only the customer array
+                'customers' => $customers->items(),
+                'pagination' => $customers->links('pagination::bootstrap-5')->render(),
             ]);
         }
 
@@ -41,19 +39,22 @@ class CustomerController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'customer_name' => 'required',
+        $validated = $request->validate([
+            'customer_name' => 'required|string|max:255',
+            'description' => 'nullable|string|max:2000',
             'starting_date' => 'required|date',
         ]);
 
-        Customer::create($request->all());
+        Customer::create($validated);
 
         return redirect()->route('customers.create')
-                         ->with('success', 'Customer added successfully.');
+            ->with('success', 'Customer added successfully.');
     }
 
     public function show(Customer $customer)
     {
+        $customer->load(['vehicles', 'bills' => fn ($q) => $q->latest('bill_date')->latest('id')->take(8)]);
+
         return view('customers.show', compact('customer'));
     }
 
@@ -64,22 +65,28 @@ class CustomerController extends Controller
 
     public function update(Request $request, Customer $customer)
     {
-        $request->validate([
-            'customer_name' => 'required',
+        $validated = $request->validate([
+            'customer_name' => 'required|string|max:255',
+            'description' => 'nullable|string|max:2000',
             'starting_date' => 'required|date',
         ]);
 
-        $customer->update($request->all());
+        $customer->update($validated);
 
         return redirect()->route('customers.index')
-                         ->with('success', 'Customer updated successfully.');
+            ->with('success', 'Customer updated successfully.');
     }
 
     public function destroy(Customer $customer)
     {
+        if ($customer->sales()->exists() || $customer->vehicles()->exists() || $customer->bills()->exists()) {
+            return redirect()->route('customers.index')
+                ->with('error', 'Is customer ki sales/vehicles/bills maujood hain, is liye ye delete nahi ho sakta.');
+        }
+
         $customer->delete();
 
         return redirect()->route('customers.index')
-                         ->with('success', 'Customer deleted successfully.');
+            ->with('success', 'Customer deleted successfully.');
     }
 }

@@ -10,8 +10,22 @@
                     <div class="col-md-6">
                         <table class="table table-bordered">
                             <tr>
+                                <th>Bill No:</th>
+                                <td>
+                                    @if($sale->bill)
+                                        <a href="{{ route('bills.show', $sale->bill) }}">{{ $sale->bill->bill_no }}</a>
+                                    @else
+                                        -
+                                    @endif
+                                </td>
+                            </tr>
+                            <tr>
                                 <th>Customer Name:</th>
-                                <td>{{ $sale->customer_name }}</td>
+                                <td>{{ $sale->display_customer_name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Vehicle Number:</th>
+                                <td>{{ $sale->display_vehicle_number ?? '-' }}</td>
                             </tr>
                             <tr>
                                 <th>Head:</th>

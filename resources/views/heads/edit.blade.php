@@ -24,8 +24,8 @@
                             <div id="dynamicFields">
                                 <div class="row mb-2">
                                     <div class="col">
-                                        <input type="text" id="headInput" class="form-control form-control-sm"
-                                               placeholder="Head" value="{{ $head->head_name }}">
+                                        <input type="text" name="head_name" id="headInput" class="form-control form-control-sm"
+                                               placeholder="Head" value="{{ old('head_name', $head->head_name) }}" required>
                                     </div>
                                 </div>
                             </div>
@@ -46,10 +46,6 @@
                                 </tbody>
                             </table>
 
-                            <!-- Hidden inputs -->
-                            <input type="hidden" name="head_name" value="{{ $head->head_name }}">
-                            <input type="hidden" name="unit" value="{{ $head->unit }}">
-                            <input type="hidden" name="price" value="{{ $head->price }}">
                         </form>
                     </div>
                 </div>
@@ -74,18 +70,5 @@
         }
     </style>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const form = document.getElementById('headsEditForm');
-            const headInput = document.getElementById('headInput');
-            const unitInput = document.getElementById('unitInput');
-            const priceInput = document.getElementById('priceInput');
 
-            form.addEventListener('submit', function() {
-                form.querySelector('input[name="head_name"]').value = headInput.value;
-                form.querySelector('input[name="unit"]').value = unitInput ? unitInput.value : '';
-                form.querySelector('input[name="price"]').value = priceInput ? priceInput.value : '';
-            });
-        });
-    </script>
 </x-master>

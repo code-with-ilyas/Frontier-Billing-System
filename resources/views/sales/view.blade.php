@@ -67,6 +67,7 @@
             <!-- Company Name -->
             <div class="text-center mb-3">
                 <h1 style="font-family: 'Orbitron', sans-serif; font-weight:900;">FRONTIER TRADERS</h1>
+                <p class="fw-bold mb-0">{{ $customerLabel ?? '' }} — {{ request('date') }}</p>
             </div>
 
             <!-- Sales Detail Table -->
@@ -74,6 +75,7 @@
                 <table class="table table-bordered table-hover align-middle">
                     <thead>
                         <tr>
+                            <th>Bill No</th>
                             <th>Customer Name</th>
                             <th>Head</th>
                             <th>Product</th>
@@ -86,7 +88,14 @@
                     <tbody>
                         @forelse($sales as $sale)
                             <tr>
-                                <td>{{ $sale->customer_name }}</td>
+                                <td>
+                                    @if($sale->bill)
+                                        <a href="{{ route('bills.show', $sale->bill) }}">{{ $sale->bill->bill_no }}</a>
+                                    @else
+                                        -
+                                    @endif
+                                </td>
+                                <td>{{ $sale->display_customer_name }}</td>
                                 <td>{{ $sale->head ? $sale->head->head_name : 'N/A' }}</td>
                                 <td>{{ $sale->product ? $sale->product->product_name : 'N/A' }}</td>
                                 <td>{{ $sale->issue_date }}</td>
@@ -96,13 +105,13 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center text-danger">No sales found for this customer/date</td>
+                                <td colspan="8" class="text-center text-danger">No sales found for this customer/date</td>
                             </tr>
                         @endforelse
 
                         @if($sales->count() > 0)
                         <tr class="fw-bold">
-                            <td colspan="6" class="text-end">Grand Total</td>
+                            <td colspan="7" class="text-end">Grand Total</td>
                             <td>Rs {{ number_format($total, 2) }}</td>
                         </tr>
                         @endif

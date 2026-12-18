@@ -3,93 +3,101 @@
 namespace App\Http\Controllers;
 
 use App\Models\Head;
+use App\Models\Sale;
 use Illuminate\Http\Request;
 
 class HeadController extends Controller
 {
-    // 🔹 Show the create form
+    // Show the create form
     public function create()
     {
         return view('heads.create');
     }
 
-    // 🔹 Store new head(s)
+    // Store new head(s)
     public function store(Request $request)
     {
-        $request->validate([
-            'head_name.*' => 'required|string',
+        $validated = $request->validate([
+            'head_name' => 'required|array|min:1',
+            'head_name.*' => 'required|string|max:255',
         ]);
 
-        foreach ($request->head_name as $headName) {
-            // Check if the head already exists
-            $head = Head::where('head_name', $headName)->first();
+        foreach ($validated['head_name'] as $headName) {
+            $headName = trim($headName);
 
-            if (!$head) {
-                // Create new head if it doesn't exist
-                Head::create([
-                    'head_name' => $headName,
-                ]);
+            if ($headName === '') {
+                continue;
             }
+
+            Head::firstOrCreate(['head_name' => $headName]);
         }
 
         return redirect()->route('heads.create')->with('success', 'Heads added successfully.');
     }
 
-    // 🔹 Edit a specific head (by ID)
-    public function edit($id)
+    // Edit a specific head
+    public function edit(Head $head)
     {
-        $head = Head::findOrFail($id);
         return view('heads.edit', compact('head'));
     }
 
-    // 🔹 Update a specific head
+    // Update a specific head
     public function update(Request $request, Head $head)
     {
-        $request->validate([
-            'head_name' => 'required|string',
+        $validated = $request->validate([
+            'head_name' => 'required|string|max:255',
         ]);
 
-        $head->update([
-            'head_name' => $request->head_name,
-        ]);
+        $head->update(['head_name' => trim($validated['head_name'])]);
 
         return redirect()->route('heads.report')->with('success', 'Head updated successfully.');
     }
 
-    // 🔹 Delete a head
+    // Delete a head
     public function destroy(Head $head)
     {
+        $hasSales = $head->sales()->exists()
+            || Sale::whereHas('product', fn ($q) => $q->where('head_id', $head->id))->exists();
+
+        if ($hasSales) {
+            return redirect()->route('heads.report')
+                ->with('error', 'Is head ki sales maujood hain, is liye ye delete nahi ho sakta. Purane bills mehfooz rahenge.');
+        }
+
         $head->delete();
+
         return redirect()->route('heads.report')->with('success', 'Head deleted successfully.');
     }
 
-     // 🔹 Report page with search + pagination
+    // Report page with server-side search + pagination
     public function report(Request $request)
     {
+        $request->validate([
+            'search' => 'nullable|string|max:255',
+        ]);
+
         $search = $request->input('search');
 
         $heads = Head::with('products')
             ->when($search, function ($query, $search) {
-                $query->where('head_name', 'like', "%{$search}%")
-                    ->orWhereHas('products', function ($q) use ($search) {
-                        $q->where('product_name', 'like', "%{$search}%")
-                            ->orWhere('manufacture', 'like', "%{$search}%")
-                            ->orWhere('category', 'like', "%{$search}%")
-                            ->orWhere('units', 'like', "%{$search}%")
-                            ->orWhere('price', 'like', "%{$search}%");
-                    });
+                $query->where(function ($q) use ($search) {
+                    $q->where('head_name', 'like', "%{$search}%")
+                        ->orWhereHas('products', function ($sub) use ($search) {
+                            $sub->where('product_name', 'like', "%{$search}%")
+                                ->orWhere('manufacture', 'like', "%{$search}%")
+                                ->orWhere('units', 'like', "%{$search}%")
+                                ->orWhere('price', 'like', "%{$search}%");
+                        });
+                });
             })
             ->latest()
-            ->paginate(1)
-            ->withQueryString(); // keep search in pagination links
+            ->paginate(15)
+            ->withQueryString();
 
-        // For AJAX search (JS fetch)
         if ($request->ajax()) {
-            $view = view('heads.partials.table', compact('heads'))->render();
-            $pagination = view('heads.partials.pagination', compact('heads'))->render();
             return response()->json([
-                'table' => $view,
-                'pagination' => $pagination,
+                'table' => view('heads.partials.table', compact('heads'))->render(),
+                'pagination' => view('heads.partials.pagination', compact('heads'))->render(),
             ]);
         }
 

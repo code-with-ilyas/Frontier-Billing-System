@@ -51,7 +51,10 @@
                 </a>
 
                 <div class="nav-section">Customers &amp; Vehicles</div>
-                <a href="{{ route('customers.index') }}" class="{{ request()->routeIs('customers.*') ? 'active' : '' }}">
+                <a href="{{ route('customers.create') }}" class="{{ request()->routeIs('customers.create') ? 'active' : '' }}">
+                    <i class="fas fa-user-plus"></i> Add New Customer
+                </a>
+                <a href="{{ route('customers.index') }}" class="{{ request()->routeIs('customers.index', 'customers.edit', 'customers.show') ? 'active' : '' }}">
                     <i class="fas fa-users"></i> Customers List
                 </a>
                 <a href="{{ route('vehicles.create') }}" class="{{ request()->routeIs('vehicles.create') ? 'active' : '' }}">

@@ -90,13 +90,18 @@
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h4 class="fw-bold text-dark mb-0"><i class="fas fa-chart-column me-2" style="color:#be123c"></i>Heads &amp; Products Report</h4>
                 <div class="d-flex gap-2">
-                    <input type="text" id="searchInput" placeholder="Search by Head or Product...">
+                    <input type="text" id="searchInput" value="{{ $search ?? '' }}" placeholder="Search by Head or Product...">
                 </div>
             </div>
 
             @if(session('success'))
                 <div class="alert alert-success text-center fw-bold shadow-sm">
                     {{ session('success') }}
+                </div>
+            @endif
+            @if(session('error'))
+                <div class="alert alert-danger text-center fw-bold shadow-sm">
+                    {{ session('error') }}
                 </div>
             @endif
 
@@ -115,61 +120,7 @@
                         </tr>
                     </thead>
                     <tbody id="headData">
-                        @php
-                            $groupedHeads = $heads->groupBy('head_name');
-                        @endphp
-
-                        @forelse($groupedHeads as $headName => $headGroup)
-                            @foreach($headGroup as $head)
-                                @if($loop->first)
-                                    @foreach($head->products as $index => $product)
-                                    <tr>
-                                        @if($index === 0)
-                                            <td rowspan="{{ $headGroup->sum(fn($h) => $h->products->count()) }}">{{ $loop->parent->iteration }}</td>
-                                            <td rowspan="{{ $headGroup->sum(fn($h) => $h->products->count()) }}">{{ $headName }}</td>
-                                        @endif
-                                        <td>{{ $product->product_name }}</td>
-                                        <td>{{ $product->manufacture ?? '-' }}</td>
-                                        <td>{{ $product->units }}</td>
-                                        <td>{{ $product->price }}</td>
-                                        
-                                        @if($index === 0)
-                                            <td rowspan="{{ $headGroup->sum(fn($h) => $h->products->count()) }}">
-                                                <form action="{{ route('heads.destroy', $head->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this head?')">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button class="btn btn-sm btn-delete">
-                                                        <i class="fas fa-trash"></i> Delete
-                                                    </button>
-                                                </form>
-                                            </td>
-                                        @endif
-                                    </tr>
-                                    @endforeach
-                                @endif
-                            @endforeach
-
-                            @if($headGroup->sum(fn($h) => $h->products->count()) === 0)
-                                <tr>
-                                    <td>{{ $loop->iteration }}</td>
-                                    <td>{{ $headName }}</td>
-                                    <td colspan="5" class="text-muted">No Products</td>
-                                    <td>
-                                        <form action="{{ route('heads.destroy', $headGroup->first()->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this head?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button class="btn btn-sm btn-delete">
-                                                <i class="fas fa-trash"></i> Delete
-                                            </button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @endif
-                        @empty
-                            <tr>
-                                <td colspan="8" class="text-center text-muted fw-bold">No Records Found</td>
-                            </tr>
-                        @endforelse
+                        @include('heads.partials.table')
                     </tbody>
                 </table>
             </div>
@@ -183,18 +134,20 @@
     </div>
 
     <script>
+        let headsSearchTimer;
         document.getElementById('searchInput').addEventListener('keyup', function () {
-            let query = this.value;
-            fetch(`{{ route('heads.report') }}?search=${query}`)
-                .then(response => response.text())
-                .then(data => {
-                    const parser = new DOMParser();
-                    const htmlDoc = parser.parseFromString(data, 'text/html');
-                    const newTable = htmlDoc.querySelector('#headData').innerHTML;
-                    const newPagination = htmlDoc.querySelector('#paginationContainer').innerHTML;
-                    document.querySelector('#headData').innerHTML = newTable;
-                    document.querySelector('#paginationContainer').innerHTML = newPagination;
-                });
+            clearTimeout(headsSearchTimer);
+            const query = this.value;
+            headsSearchTimer = setTimeout(function () {
+                fetch(`{{ route('heads.report') }}?search=${encodeURIComponent(query)}`, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        document.querySelector('#headData').innerHTML = data.table;
+                        document.querySelector('#paginationContainer').innerHTML = data.pagination;
+                    });
+            }, 350);
         });
     </script>
 </x-master>

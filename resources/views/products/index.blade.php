@@ -117,23 +117,29 @@
                 </a>
             </div>
 
-            <!-- Search + Filter -->
-            <div class="d-flex align-items-center gap-2 mb-4">
-                <input type="text" id="searchInput" placeholder="Search products...">
-                <select id="filterSelect">
-                    <option value="all">All</option>
-                    <option value="head">Head</option>
-                    <option value="product">Product</option>
-                    <option value="manufacture">Manufacture</option>
-                    <option value="units">Units</option>
-                    <option value="price">Price</option>
-                   
+            <!-- Search + Filter (server-side) -->
+            <form method="GET" action="{{ route('products.index') }}" class="d-flex align-items-center gap-2 mb-4" id="productSearchForm">
+                <input type="text" id="searchInput" name="search" value="{{ request('search') }}" placeholder="Search products...">
+                <select id="filterSelect" name="filter">
+                    <option value="all" @selected(request('filter', 'all') === 'all')>All</option>
+                    <option value="head" @selected(request('filter') === 'head')>Head</option>
+                    <option value="product" @selected(request('filter') === 'product')>Product</option>
+                    <option value="manufacture" @selected(request('filter') === 'manufacture')>Manufacture</option>
+                    <option value="units" @selected(request('filter') === 'units')>Units</option>
+                    <option value="price" @selected(request('filter') === 'price')>Price</option>
                 </select>
-            </div>
+                <button type="submit" class="btn btn-gold">Search</button>
+                <a href="{{ route('products.index') }}" class="btn btn-outline-secondary">Reset</a>
+            </form>
 
             @if(session('success'))
                 <div class="alert alert-success text-center fw-bold shadow-sm">
                     {{ session('success') }}
+                </div>
+            @endif
+            @if(session('error'))
+                <div class="alert alert-danger text-center fw-bold shadow-sm">
+                    {{ session('error') }}
                 </div>
             @endif
 
@@ -152,83 +158,45 @@
                         </tr>
                     </thead>
                     <tbody id="productsTableBody">
-                        @forelse($products as $product)
-                            <tr>
-                                <td>{{ ($products->currentPage() - 1) * $products->perPage() + $loop->iteration }}</td>
-                                <td class="head">{{ $product->head->head_name ?? 'N/A' }}</td>
-                                <td class="product">{{ $product->product_name }}</td>
-                                <td class="manufacture">{{ $product->manufacture ?? '-' }}</td>
-                                <td class="units">{{ $product->units }}</td>
-                                <td class="price">{{ $product->price }}</td>
-                               
-                                <td class="d-flex justify-content-center gap-1">
-                                    <a href="{{ route('products.edit', $product->id) }}" class="btn btn-sm btn-edit">
-                                        <i class="fas fa-edit"></i> Edit
-                                    </a>
-                                    <form action="{{ route('products.destroy', $product->id) }}" method="POST"
-                                        onsubmit="return confirm('Are you sure you want to delete this product?');" class="d-inline">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-delete">
-                                            <i class="fas fa-trash"></i> Delete
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="8" class="text-center fw-bold text-muted">No products found</td>
-                            </tr>
-                        @endforelse
+                        @include('products.partials.table')
                     </tbody>
                 </table>
             </div>
 
-            <div class="mt-3">
+            <div class="mt-3" id="paginationContainer">
                 {{ $products->links('pagination::bootstrap-5') }}
             </div>
         </div>
     </div>
 
-    <!-- ✅ Client-side Search + Filter -->
+    <!-- Server-side live search (AJAX partial) -->
     <script>
         const searchInput = document.getElementById('searchInput');
         const filterSelect = document.getElementById('filterSelect');
-        const tableRows = document.querySelectorAll('#productsTableBody tr');
+        const tableBody = document.getElementById('productsTableBody');
+        const paginationContainer = document.getElementById('paginationContainer');
+        let timer;
 
-        searchInput.addEventListener('keyup', filterTable);
-        filterSelect.addEventListener('change', filterTable);
-
-        function filterTable() {
-            const searchText = searchInput.value.toLowerCase();
-            const filter = filterSelect.value;
-
-            tableRows.forEach(row => {
-                const head = row.querySelector('.head').textContent.toLowerCase();
-                const product = row.querySelector('.product').textContent.toLowerCase();
-                const manufacture = row.querySelector('.manufacture').textContent.toLowerCase();
-                const units = row.querySelector('.units').textContent.toLowerCase();
-                const price = row.querySelector('.price').textContent.toLowerCase();
-              
-
-                let match = false;
-
-                switch (filter) {
-                    case 'head': match = head.includes(searchText); break;
-                    case 'product': match = product.includes(searchText); break;
-                    case 'manufacture': match = manufacture.includes(searchText); break;
-                    case 'units': match = units.includes(searchText); break;
-                    case 'price': match = price.includes(searchText); break;
-                   
-                    default:
-                        match = head.includes(searchText) || product.includes(searchText) ||
-                            manufacture.includes(searchText) || units.includes(searchText) ||
-                            price.includes(searchText) || category.includes(searchText);
-                }
-
-                row.style.display = match ? '' : 'none';
+        function runSearch() {
+            const params = new URLSearchParams({
+                search: searchInput.value,
+                filter: filterSelect.value
             });
+            fetch(`{{ route('products.index') }}?${params.toString()}`, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    tableBody.innerHTML = data.table;
+                    paginationContainer.innerHTML = data.pagination;
+                });
         }
+
+        searchInput.addEventListener('keyup', function () {
+            clearTimeout(timer);
+            timer = setTimeout(runSearch, 350);
+        });
+        filterSelect.addEventListener('change', runSearch);
     </script>
 
     <style>

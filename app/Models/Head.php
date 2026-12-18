@@ -9,7 +9,7 @@ class Head extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['head_name', 'unit', 'price'];
+    protected $fillable = ['head_name'];
 
     public function products()
     {
