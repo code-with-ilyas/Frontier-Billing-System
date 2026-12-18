@@ -12,12 +12,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | Public Routes
 |--------------------------------------------------------------------------
-| Routes accessible without license verification
 */
-
-Route::get('/', function () {
-    return view('welcome');
-});
 
 Route::get('/', function () {
     return view('home'); // Public home page
@@ -25,12 +20,13 @@ Route::get('/', function () {
 
 /*
 |--------------------------------------------------------------------------
-| License Protected Routes
+| Authenticated Routes
 |--------------------------------------------------------------------------
-| These routes require a valid license to access
+| Every business screen requires login. Guests are redirected to the
+| login page.
 */
 
-Route::middleware(['verify.signature'])->group(function () {
+Route::middleware('auth')->group(function () {
 
     /*
     |--------------------------------------------------------------------------
@@ -39,18 +35,16 @@ Route::middleware(['verify.signature'])->group(function () {
     */
     Route::get('/dashboard', function () {
         return view('dashboard');
-    })->middleware(['auth', 'verified'])->name('dashboard');
+    })->middleware('verified')->name('dashboard');
 
     /*
     |--------------------------------------------------------------------------
-    | Profile Routes (Auth Required)
+    | Profile Routes
     |--------------------------------------------------------------------------
     */
-    Route::middleware('auth')->group(function () {
-        Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-        Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-        Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    });
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     /*
     |--------------------------------------------------------------------------
@@ -65,13 +59,13 @@ Route::middleware(['verify.signature'])->group(function () {
     | Sales Routes
     |--------------------------------------------------------------------------
     */
-    Route::resource('sales', SaleController::class)->except(['show']);
     Route::get('/sales/report', [SaleController::class, 'report'])->name('sales.report');
     Route::get('/head-products/{headId}', [SaleController::class, 'headProducts']);
     Route::get('/sales/form', [SaleController::class, 'form'])->name('sales.form');
     Route::get('/sales/view', [SaleController::class, 'view'])->name('sales.view');
     Route::get('/saved-bills', [SaleController::class, 'savedBills'])->name('saved.bills');
     Route::get('/vehicle-bills', [SaleController::class, 'vehicleBills'])->name('vehicle.bills');
+    Route::resource('sales', SaleController::class)->except(['show']);
 
     /*
     |--------------------------------------------------------------------------
@@ -95,5 +89,6 @@ Route::middleware(['verify.signature'])->group(function () {
     Route::delete('heads/{head}', [HeadController::class, 'destroy'])->name('heads.destroy');
 });
 
-// Auth routes (login, register, forgot password, etc.)
+// Auth routes (login, forgot password, etc.). Public registration is
+// closed: accounts are created by the admin seeder only.
 require __DIR__ . '/auth.php';
