@@ -31,6 +31,12 @@
                                 <input type="date" name="starting_date" class="form-control form-control-sm"
                                     value="{{ old('starting_date', $customer->starting_date) }}" required>
                             </div>
+                            <div class="mb-2">
+                                <label class="form-label fw-bold text-dark">Opening Balance</label>
+                                <input type="number" name="opening_balance" step="0.01" min="0" class="form-control form-control-sm"
+                                    value="{{ old('opening_balance', $customer->opening_balance) }}">
+                                <div class="form-text">Outstanding amount from before this system. Changing it recalculates the ledger.</div>
+                            </div>
                             <div class="d-grid mt-3">
                                 <button type="submit" class="btn btn-success btn-sm rounded-pill">
                                     UPDATE

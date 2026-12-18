@@ -81,6 +81,17 @@
                     <span class="nav-ico"><i class="fas fa-receipt"></i></span><span class="nav-label">Sales List</span>
                 </a>
 
+                <div class="nav-section">Payments &amp; Ledger</div>
+                <a href="{{ route('payments.create') }}" class="{{ request()->routeIs('payments.create') ? 'active' : '' }}">
+                    <span class="nav-ico"><i class="fas fa-hand-holding-dollar"></i></span><span class="nav-label">Receive Payment</span>
+                </a>
+                <a href="{{ route('payments.index') }}" class="{{ request()->routeIs('payments.index', 'payments.show', 'payments.edit') ? 'active' : '' }}">
+                    <span class="nav-ico"><i class="fas fa-money-check-dollar"></i></span><span class="nav-label">Payments List</span>
+                </a>
+                <a href="{{ route('customers.index') }}" class="{{ request()->routeIs('customers.khata', 'customers.khata.print') ? 'active' : '' }}">
+                    <span class="nav-ico"><i class="fas fa-book-open"></i></span><span class="nav-label">Customer Ledger</span>
+                </a>
+
                 <div class="nav-section">Reports</div>
                 <a href="{{ route('sales.form') }}" class="{{ request()->routeIs('sales.form', 'sales.view') ? 'active' : '' }}">
                     <span class="nav-ico"><i class="fas fa-calendar-day"></i></span><span class="nav-label">Daily Reports Of Bills</span>
@@ -135,6 +146,12 @@
                     'vehicle.bills' => ['Reports', 'Vehicle bill generate karein'],
                     'saved.bills' => ['Reports', 'Saved bills history'],
                     'bills.show' => ['Reports', 'Bill detail'],
+                    'payments.index' => ['Payments & Ledger', 'Payments list'],
+                    'payments.create' => ['Payments & Ledger', 'Receive a payment'],
+                    'payments.edit' => ['Payments & Ledger', 'Edit payment'],
+                    'payments.show' => ['Payments & Ledger', 'Payment receipt'],
+                    'customers.khata' => ['Payments & Ledger', 'Customer ledger'],
+                    'customers.khata.print' => ['Payments & Ledger', 'Ledger print'],
                     'profile.edit' => ['Account', 'Profile settings'],
                 ];
                 [$pageTitle, $pageSub] = $pageTitles[request()->route()?->getName() ?? ''] ?? ['Billing Software', 'Smart Billing Solutions'];

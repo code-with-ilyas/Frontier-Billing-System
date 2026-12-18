@@ -38,6 +38,7 @@
                                 <th>Customer Name</th>
                                 <th>Description</th>
                                 <th>Starting Date</th>
+                                <th class="text-end">Outstanding</th>
                                 <th class="text-center">Actions</th>
                             </tr>
                         </thead>
@@ -48,7 +49,18 @@
                                 <td>{{ $customer->customer_name }}</td>
                                 <td>{{ $customer->description ?? '-' }}</td>
                                 <td>{{ $customer->starting_date ?? '-' }}</td>
-                                <td class="text-center">
+                                <td class="text-end fw-bold">
+                                    @if($customer->baqaya_amount > 0)
+                                        <span style="color:#be123c">Rs {{ number_format($customer->baqaya_amount, 2) }}</span>
+                                    @elseif($customer->baqaya_amount < 0)
+                                        <span style="color:#15803d">Advance Rs {{ number_format(abs($customer->baqaya_amount), 2) }}</span>
+                                    @else
+                                        <span style="color:#15803d">Clear</span>
+                                    @endif
+                                </td>
+                                <td class="text-center text-nowrap">
+                                    <a href="{{ route('customers.khata', $customer->id) }}" class="btn btn-primary btn-sm">Ledger</a>
+                                    <a href="{{ route('payments.create', ['customer_id' => $customer->id]) }}" class="btn btn-success btn-sm">Payment</a>
                                     <a href="{{ route('customers.show', $customer->id) }}" class="btn btn-info btn-sm">Show</a>
                                     <a href="{{ route('customers.edit', $customer->id) }}" class="btn btn-warning btn-sm">Edit</a>
                                     <form action="{{ route('customers.destroy', $customer->id) }}" method="POST" class="d-inline">
@@ -62,7 +74,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="5" class="text-center text-muted">No customers found</td>
+                                <td colspan="6" class="text-center text-muted">No customers found</td>
                             </tr>
                             @endforelse
                         </tbody>
@@ -111,13 +123,22 @@
                         if (data.customers.length > 0) {
                             let serial = 1; // Start serial at 1 for search results
                             data.customers.forEach(customer => {
+                                const baqaya = parseFloat(customer.baqaya_amount ?? 0);
+                                const baqayaHtml = baqaya > 0
+                                    ? `<span style="color:#be123c">Rs ${baqaya.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>`
+                                    : (baqaya < 0
+                                        ? `<span style="color:#15803d">Advance Rs ${Math.abs(baqaya).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>`
+                                        : `<span style="color:#15803d">Clear</span>`);
                                 tableBody.innerHTML += `
                                     <tr>
                                         <td>${serial++}</td>
                                         <td>${escapeHtml(customer.customer_name)}</td>
                                         <td>${escapeHtml(customer.description ?? '-')}</td>
                                         <td>${escapeHtml(customer.starting_date ?? '-')}</td>
-                                        <td class="text-center">
+                                        <td class="text-end fw-bold">${baqayaHtml}</td>
+                                        <td class="text-center text-nowrap">
+                                            <a href="/customers/${customer.id}/khata" class="btn btn-primary btn-sm">Ledger</a>
+                                            <a href="/payments/create?customer_id=${customer.id}" class="btn btn-success btn-sm">Payment</a>
                                             <a href="/customers/${customer.id}" class="btn btn-info btn-sm">Show</a>
                                             <a href="/customers/${customer.id}/edit" class="btn btn-warning btn-sm">Edit</a>
                                             <form action="/customers/${customer.id}" method="POST" class="d-inline">
@@ -138,7 +159,7 @@
                         } else {
                             tableBody.innerHTML = `
                                 <tr>
-                                    <td colspan="5" class="text-center text-muted">No customers found</td>
+                                    <td colspan="6" class="text-center text-muted">No customers found</td>
                                 </tr>
                             `;
                         }

@@ -88,6 +88,10 @@
             <h4 class="fw-bold text-dark mb-0">Bill {{ $bill->bill_no }}</h4>
             <div class="d-flex gap-2">
                 <a href="{{ route('saved.bills') }}" class="btn btn-outline-secondary">Saved Bills</a>
+                @if($bill->customer_id)
+                    <a href="{{ route('customers.khata', $bill->customer_id) }}" class="btn btn-outline-primary">Ledger</a>
+                    <a href="{{ route('payments.create', ['customer_id' => $bill->customer_id]) }}" class="btn btn-success">Receive Payment</a>
+                @endif
                 <a href="{{ route('sales.create') }}" class="btn btn-outline-primary">Add Sale</a>
                 <button type="button" class="btn btn-primary" onclick="window.print()">
                     <i class="fas fa-print me-1"></i> Print
@@ -188,6 +192,10 @@
                     @endforeach
                 </tbody>
             </table>
+
+            @if($baqaya)
+                @include('bills.partials.baqaya-block', ['baqaya' => $baqaya, 'isRange' => false])
+            @endif
 
             <br><br>
             <div class="row mt-4">

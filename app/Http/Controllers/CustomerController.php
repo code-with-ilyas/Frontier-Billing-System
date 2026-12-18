@@ -20,7 +20,21 @@ class CustomerController extends Controller
             });
         }
 
-        $customers = $query->latest()->paginate(15)->withQueryString();
+        $customers = $query
+            ->withSum('bills', 'total_amount')
+            ->withSum('payments', 'amount')
+            ->latest()->paginate(15)->withQueryString();
+
+        // Baqaya per customer from aggregates (no N+1):
+        // opening_balance + bills − payments. Negative = advance.
+        $customers->getCollection()->each(function (Customer $customer) {
+            $customer->baqaya_amount = round(
+                (float) $customer->opening_balance
+                + (float) ($customer->bills_sum_total_amount ?? 0)
+                - (float) ($customer->payments_sum_amount ?? 0),
+                2
+            );
+        });
 
         if ($request->ajax()) {
             return response()->json([
@@ -43,7 +57,10 @@ class CustomerController extends Controller
             'customer_name' => 'required|string|max:255',
             'description' => 'nullable|string|max:2000',
             'starting_date' => 'required|date',
+            'opening_balance' => 'nullable|numeric|min:0|max:9999999999.99',
         ]);
+
+        $validated['opening_balance'] = $validated['opening_balance'] ?? 0;
 
         Customer::create($validated);
 
@@ -69,7 +86,10 @@ class CustomerController extends Controller
             'customer_name' => 'required|string|max:255',
             'description' => 'nullable|string|max:2000',
             'starting_date' => 'required|date',
+            'opening_balance' => 'nullable|numeric|min:0|max:9999999999.99',
         ]);
+
+        $validated['opening_balance'] = $validated['opening_balance'] ?? 0;
 
         $customer->update($validated);
 
@@ -79,9 +99,9 @@ class CustomerController extends Controller
 
     public function destroy(Customer $customer)
     {
-        if ($customer->sales()->exists() || $customer->vehicles()->exists() || $customer->bills()->exists()) {
+        if ($customer->sales()->exists() || $customer->vehicles()->exists() || $customer->bills()->exists() || $customer->payments()->exists()) {
             return redirect()->route('customers.index')
-                ->with('error', 'Is customer ki sales/vehicles/bills maujood hain, is liye ye delete nahi ho sakta.');
+                ->with('error', 'This customer has sales/vehicles/bills/payments and cannot be deleted.');
         }
 
         $customer->delete();
