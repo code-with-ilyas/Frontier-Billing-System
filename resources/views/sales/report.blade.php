@@ -615,6 +615,10 @@
                 </tbody>
             </table>
 
+            @if($baqaya)
+                @include('bills.partials.baqaya-block', ['baqaya' => $baqaya, 'isRange' => $baqayaIsRange])
+            @endif
+
             <br><br>
             <div class="row mt-4">
                 <div class="col-md-6">

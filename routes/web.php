@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\BillController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\CustomerKhataController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HeadController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SaleController;
@@ -54,6 +56,15 @@ Route::middleware('auth')->group(function () {
     */
     Route::resource('customers', CustomerController::class);
     Route::resource('products', ProductController::class);
+
+    /*
+    |--------------------------------------------------------------------------
+    | Payments + Customer Khata (baqaya ledger)
+    |--------------------------------------------------------------------------
+    */
+    Route::resource('payments', PaymentController::class);
+    Route::get('/customers/{customer}/khata', [CustomerKhataController::class, 'show'])->name('customers.khata');
+    Route::get('/customers/{customer}/khata/print', [CustomerKhataController::class, 'print'])->name('customers.khata.print');
 
     /*
     |--------------------------------------------------------------------------

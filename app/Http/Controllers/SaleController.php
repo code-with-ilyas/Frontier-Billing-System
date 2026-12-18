@@ -8,6 +8,7 @@ use App\Models\Head;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Models\Vehicle;
+use App\Services\CustomerLedgerService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -420,7 +421,45 @@ class SaleController extends Controller
 
         [$bill, $billNo] = $this->storedBillFor($sales);
 
-        return view('sales.report', compact('sales', 'totalSales', 'customers', 'heads', 'vehicles', 'bill', 'billNo'));
+        // Baqaya block for the printed monthly bill, from the
+        // customer khata. Single stored bill → that bill's figures;
+        // multi-bill period → range figures that foot against the
+        // ledger (previous + period − jama in range = balance at end).
+        $baqaya = null;
+        $baqayaIsRange = false;
+        $reportCustomer = $this->resolveReportCustomer($request, $sales);
+        if ($reportCustomer) {
+            if ($bill && $bill->customer_id === $reportCustomer->id) {
+                $baqaya = app(CustomerLedgerService::class)->billPrintFigures($bill);
+            } elseif (! $request->filled('vehicle_number')) {
+                // Range figures cover ALL of the customer's bills in
+                // the period, so they only match the printed total
+                // when no vehicle filter narrows the sales subset.
+                $baqaya = app(CustomerLedgerService::class)->rangeFigures(
+                    $reportCustomer,
+                    $request->input('from_date'),
+                    $request->input('to_date')
+                );
+                $baqayaIsRange = true;
+            }
+        }
+
+        return view('sales.report', compact('sales', 'totalSales', 'customers', 'heads', 'vehicles', 'bill', 'billNo', 'baqaya', 'baqayaIsRange', 'reportCustomer'));
+    }
+
+    /**
+     * The customer a monthly-bill report belongs to: the selected
+     * customer, or the single customer shared by all filtered sales.
+     */
+    private function resolveReportCustomer(Request $request, $sales): ?Customer
+    {
+        if ($request->filled('customer_id')) {
+            return Customer::find($request->customer_id);
+        }
+
+        $customerIds = $sales->pluck('customer_id')->filter()->unique();
+
+        return $customerIds->count() === 1 ? Customer::find($customerIds->first()) : null;
     }
 
     // Show reports form

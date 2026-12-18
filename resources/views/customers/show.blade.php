@@ -35,6 +35,11 @@
                         </div>
 
                         <div class="mb-3">
+                            <h6 class="fw-bold text-dark">Opening Balance:</h6>
+                            <p class="mb-0">Rs {{ number_format($customer->opening_balance, 2) }}</p>
+                        </div>
+
+                        <div class="mb-3">
                             <h6 class="fw-bold text-dark">Vehicles:</h6>
                             @forelse($customer->vehicles as $vehicle)
                                 <p class="mb-1">
@@ -58,7 +63,13 @@
                         </div>
                     </div>
                     <div class="card-footer bg-light text-end">
-                        <a href="{{ route('customers.index') }}" class="btn btn-success text-black">
+                        <a href="{{ route('payments.create', ['customer_id' => $customer->id]) }}" class="btn btn-success">
+                            Receive Payment
+                        </a>
+                        <a href="{{ route('customers.khata', $customer) }}" class="btn btn-primary">
+                            View Ledger
+                        </a>
+                        <a href="{{ route('customers.index') }}" class="btn btn-secondary">
                             ⬅ Back to Customers
                         </a>
                     </div>

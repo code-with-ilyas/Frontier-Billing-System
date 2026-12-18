@@ -13,7 +13,15 @@ class Customer extends Model
         'customer_name',
         'description',
         'starting_date',
+        'opening_balance',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'opening_balance' => 'decimal:2',
+        ];
+    }
 
 
     public function sales()
@@ -29,5 +37,10 @@ class Customer extends Model
     public function bills()
     {
         return $this->hasMany(Bill::class);
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
     }
 }

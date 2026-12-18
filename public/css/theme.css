@@ -527,3 +527,8 @@ a:hover{color:var(--wine-900)}
     .theme-content{padding:0}
     .card{box-shadow:none}
 }
+
+/* ---------- Phase B1: Payments / Khata ---------- */
+.border-dashed{border-style:dashed!important;border-color:var(--line)!important}
+.baqaya-due{color:var(--rose-dark)!important}
+.baqaya-advance{color:#15803d!important}

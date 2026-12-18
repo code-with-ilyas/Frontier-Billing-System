@@ -3,10 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Bill;
+use App\Services\CustomerLedgerService;
 use Illuminate\Http\Request;
 
 class BillController extends Controller
 {
+    public function __construct(private CustomerLedgerService $ledger)
+    {
+    }
     /**
      * Saved Bills — server-side list of every bill stored in the
      * bills table (previously these lived only in browser
@@ -58,6 +62,10 @@ class BillController extends Controller
     {
         $bill->load(['customer', 'creator', 'sales.head', 'sales.product', 'sales.vehicle']);
 
-        return view('bills.show', compact('bill'));
+        // Baqaya block figures from the customer khata (null for
+        // legacy bills without a linked customer).
+        $baqaya = $this->ledger->billPrintFigures($bill);
+
+        return view('bills.show', compact('bill', 'baqaya'));
     }
 }
