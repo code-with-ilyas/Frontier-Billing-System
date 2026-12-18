@@ -93,6 +93,7 @@
                     [
                         'label' => 'Reports', 'icon' => 'fa-chart-column',
                         'items' => [
+                            ['label' => 'Outstanding Report', 'route' => 'reports.outstanding', 'active' => ['reports.outstanding', 'reports.outstanding.export', 'reports.outstanding.print']],
                             ['label' => 'Daily Sales Report', 'route' => 'sales.form', 'active' => ['sales.form', 'sales.view']],
                             ['label' => 'Heads Report', 'route' => 'heads.report', 'active' => ['heads.report', 'heads.edit']],
                         ],
@@ -160,6 +161,8 @@
                     'heads.create' => ['Heads', 'Add a new head'],
                     'heads.edit' => ['Heads', 'Edit head'],
                     'heads.report' => ['Reports', 'Heads & products report'],
+                    'reports.outstanding' => ['Reports', 'Outstanding balances & aging'],
+                    'reports.outstanding.print' => ['Reports', 'Outstanding report print'],
                     'products.index' => ['Products', 'Products list'],
                     'products.create' => ['Products', 'Add a new product'],
                     'products.edit' => ['Products', 'Edit product'],

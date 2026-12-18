@@ -5,6 +5,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerKhataController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HeadController;
+use App\Http\Controllers\OutstandingReportController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -107,6 +108,15 @@ Route::middleware('auth')->group(function () {
     Route::get('heads/{head}/edit', [HeadController::class, 'edit'])->name('heads.edit');
     Route::put('heads/{head}', [HeadController::class, 'update'])->name('heads.update');
     Route::delete('heads/{head}', [HeadController::class, 'destroy'])->name('heads.destroy');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Outstanding (Baqaya) Report — Phase B2
+    |--------------------------------------------------------------------------
+    */
+    Route::get('/reports/outstanding', [OutstandingReportController::class, 'index'])->name('reports.outstanding');
+    Route::get('/reports/outstanding/export', [OutstandingReportController::class, 'export'])->name('reports.outstanding.export');
+    Route::get('/reports/outstanding/print', [OutstandingReportController::class, 'print'])->name('reports.outstanding.print');
 });
 
 // Auth routes (login, forgot password, etc.). Public registration is

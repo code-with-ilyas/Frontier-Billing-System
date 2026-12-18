@@ -46,6 +46,37 @@
         </div>
     </div>
 
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <a href="{{ route('reports.outstanding') }}" class="text-decoration-none d-block h-100" title="Open Outstanding Report">
+                <div class="stat-card h-100">
+                    <div class="stat-ico"><i class="fas fa-scale-balanced"></i></div>
+                    <div class="stat-value" style="color:#be123c!important">Rs {{ number_format($balanceCards['total_outstanding'], 2) }}</div>
+                    <div class="stat-label">Total Outstanding</div>
+                    <div class="stat-sub">Owed by all customers — click for the report</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card h-100">
+                <div class="stat-ico" style="background:linear-gradient(135deg,#16a34a,#14532d);box-shadow:0 6px 14px rgba(22,163,74,.3)"><i class="fas fa-hand-holding-dollar"></i></div>
+                <div class="stat-value" style="color:#15803d!important">Rs {{ number_format($balanceCards['received_this_month'], 2) }}</div>
+                <div class="stat-label">Received This Month</div>
+                <div class="stat-sub">Payments received in {{ now()->format('F Y') }}</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <a href="{{ route('reports.outstanding') }}" class="text-decoration-none d-block h-100" title="Open Outstanding Report">
+                <div class="stat-card h-100">
+                    <div class="stat-ico" style="background:linear-gradient(135deg,#be123c,#4c0519);box-shadow:0 6px 14px rgba(190,18,60,.35)"><i class="fas fa-triangle-exclamation"></i></div>
+                    <div class="stat-value" style="color:#be123c!important">Rs {{ number_format($balanceCards['over_90'], 2) }}</div>
+                    <div class="stat-label">Over 90 Days</div>
+                    <div class="stat-sub">{{ $balanceCards['over_90_customers'] }} {{ $balanceCards['over_90_customers'] === 1 ? 'customer' : 'customers' }} with 90+ day old balance</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
     <div class="row g-4">
         <div class="col-xl-7">
             <div class="card dash-card shadow-sm h-100">

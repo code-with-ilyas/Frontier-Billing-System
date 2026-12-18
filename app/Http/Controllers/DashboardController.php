@@ -5,9 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Bill;
 use App\Models\Customer;
 use App\Models\Sale;
+use App\Services\CustomerLedgerService;
 
 class DashboardController extends Controller
 {
+    public function __construct(private CustomerLedgerService $ledger)
+    {
+    }
+
     public function index()
     {
         $today = now()->toDateString();
@@ -83,6 +88,12 @@ class DashboardController extends Controller
             return $row;
         });
 
+        // Outstanding (baqaya) cards — same service figures as the
+        // Outstanding Report, so dashboard and report always agree.
+        $balanceCards = $this->ledger->portfolioTotals(
+            Customer::with(['bills', 'payments'])->get()
+        );
+
         return view('dashboard', compact(
             'todaySaleTotal',
             'todayBillsCount',
@@ -91,7 +102,8 @@ class DashboardController extends Controller
             'recentBills',
             'chartDays',
             'chartTotal',
-            'topCustomers'
+            'topCustomers',
+            'balanceCards'
         ));
     }
 }

@@ -44,6 +44,9 @@
         <div class="meta">
             <div>
                 <strong>Customer:</strong> {{ $customer->customer_name }}<br>
+                @if($customer->phone)
+                    <strong>Phone:</strong> {{ $customer->phone }}<br>
+                @endif
                 @if($customer->vehicles->isNotEmpty())
                     <strong>Vehicle:</strong> {{ $customer->vehicles->pluck('vehicle_number')->implode(', ') }}<br>
                 @endif

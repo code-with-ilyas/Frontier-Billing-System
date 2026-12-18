@@ -4,6 +4,9 @@
             <div>
                 <h3 class="fw-bold mb-1" style="color:#4c0519">{{ $customer->customer_name }} — Ledger</h3>
                 <p class="text-muted mb-0">
+                    @if($customer->phone)
+                        <i class="fas fa-phone me-1"></i>{{ $customer->phone }} &bull;
+                    @endif
                     @if($customer->vehicles->isNotEmpty())
                         Vehicle: {{ $customer->vehicles->pluck('vehicle_number')->implode(', ') }} &bull;
                     @endif
@@ -14,6 +17,17 @@
                 </p>
             </div>
             <div class="d-flex gap-2">
+                @if($summary['baqaya'] > 0)
+                    @if($customer->whatsappReminderUrl($summary['baqaya']))
+                        <a href="{{ $customer->whatsappReminderUrl($summary['baqaya']) }}" target="_blank" rel="noopener" class="btn btn-whatsapp" title="Send WhatsApp reminder">
+                            <i class="fab fa-whatsapp me-1"></i> WhatsApp Reminder
+                        </a>
+                    @else
+                        <button type="button" class="btn btn-whatsapp" disabled title="{{ $customer->phone ? 'Invalid WhatsApp number' : 'Add phone number' }}">
+                            <i class="fab fa-whatsapp me-1"></i> WhatsApp Reminder
+                        </button>
+                    @endif
+                @endif
                 <a href="{{ route('customers.khata.print', $customer) }}" target="_blank" class="btn btn-outline-primary">
                     <i class="fas fa-print me-1"></i> Print Ledger
                 </a>
@@ -22,6 +36,12 @@
                 </a>
             </div>
         </div>
+
+        <style>
+            .btn-whatsapp{background:#25d366!important;border-color:#1da851!important;color:#fff!important;font-weight:700}
+            .btn-whatsapp:hover{background:#1da851!important;color:#fff!important}
+            .btn-whatsapp:disabled{background:#d1d5db!important;border-color:#d1d5db!important;color:#6b7280!important;cursor:not-allowed}
+        </style>
 
         @if(session('success'))
             <div class="alert alert-success text-center fw-bold shadow-sm mt-3">{{ session('success') }}</div>
