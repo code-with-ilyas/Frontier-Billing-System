@@ -38,81 +38,108 @@
         <!-- Sidebar Start -->
         <aside class="theme-sidebar" id="themeSidebar">
             <div class="theme-brand">
-                <a href="{{ route('dashboard') }}" class="brand-badge" title="Billing Software — Dashboard">
-                    <x-brand-logo variant="icon" />
+                <a href="{{ route('dashboard') }}" class="brand-panel" title="Billing Software — Dashboard">
+                    <x-brand-logo variant="full" />
                 </a>
             </div>
 
+            @php
+                $navGroups = [
+                    [
+                        'label' => 'Customers', 'icon' => 'fa-users',
+                        'items' => [
+                            ['label' => 'All Customers', 'route' => 'customers.index', 'active' => ['customers.index', 'customers.edit', 'customers.show']],
+                            ['label' => 'Add Customer', 'route' => 'customers.create', 'active' => ['customers.create']],
+                        ],
+                    ],
+                    [
+                        'label' => 'Vehicles', 'icon' => 'fa-car',
+                        'items' => [
+                            ['label' => 'All Vehicles', 'route' => 'vehicles.index', 'active' => ['vehicles.index', 'vehicles.edit', 'vehicles.show']],
+                            ['label' => 'Add Vehicle', 'route' => 'vehicles.create', 'active' => ['vehicles.create']],
+                        ],
+                    ],
+                    [
+                        'label' => 'Products', 'icon' => 'fa-boxes-stacked',
+                        'items' => [
+                            ['label' => 'All Products', 'route' => 'products.index', 'active' => ['products.index', 'products.edit', 'products.show']],
+                            ['label' => 'Add Product', 'route' => 'products.create', 'active' => ['products.create']],
+                            ['label' => 'Heads', 'route' => 'heads.create', 'active' => ['heads.create']],
+                        ],
+                    ],
+                    [
+                        'label' => 'Sales', 'icon' => 'fa-cart-plus',
+                        'items' => [
+                            ['label' => 'New Sale', 'route' => 'sales.create', 'active' => ['sales.create']],
+                            ['label' => 'Sales List', 'route' => 'sales.index', 'active' => ['sales.index', 'sales.edit']],
+                        ],
+                    ],
+                    [
+                        'label' => 'Bills', 'icon' => 'fa-file-invoice',
+                        'items' => [
+                            ['label' => 'Customer Bill', 'route' => 'sales.report', 'active' => ['sales.report']],
+                            ['label' => 'Vehicle Bill', 'route' => 'vehicle.bills', 'active' => ['vehicle.bills']],
+                            ['label' => 'Saved Bills', 'route' => 'saved.bills', 'active' => ['saved.bills', 'bills.show']],
+                        ],
+                    ],
+                    [
+                        'label' => 'Payments', 'icon' => 'fa-hand-holding-dollar',
+                        'items' => [
+                            ['label' => 'Receive Payment', 'route' => 'payments.create', 'active' => ['payments.create']],
+                            ['label' => 'Payments List', 'route' => 'payments.index', 'active' => ['payments.index', 'payments.show', 'payments.edit']],
+                            ['label' => 'Customer Ledger', 'route' => 'customers.index', 'active' => ['customers.khata', 'customers.khata.print']],
+                        ],
+                    ],
+                    [
+                        'label' => 'Reports', 'icon' => 'fa-chart-column',
+                        'items' => [
+                            ['label' => 'Daily Sales Report', 'route' => 'sales.form', 'active' => ['sales.form', 'sales.view']],
+                            ['label' => 'Heads Report', 'route' => 'heads.report', 'active' => ['heads.report', 'heads.edit']],
+                        ],
+                    ],
+                    [
+                        'label' => 'Account', 'icon' => 'fa-user-gear',
+                        'items' => [
+                            ['label' => 'Profile', 'route' => 'profile.edit', 'active' => ['profile.*']],
+                            ['label' => 'Logout', 'route' => null, 'active' => []],
+                        ],
+                    ],
+                ];
+            @endphp
             <nav class="theme-nav">
-                <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                <a href="{{ route('dashboard') }}" class="nav-single {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                     <span class="nav-ico"><i class="fas fa-gauge-high"></i></span><span class="nav-label">Dashboard</span>
                 </a>
 
-                <div class="nav-section">Customers &amp; Vehicles</div>
-                <a href="{{ route('customers.create') }}" class="{{ request()->routeIs('customers.create') ? 'active' : '' }}">
-                    <span class="nav-ico"><i class="fas fa-user-plus"></i></span><span class="nav-label">Add New Customer</span>
-                </a>
-                <a href="{{ route('customers.index') }}" class="{{ request()->routeIs('customers.index', 'customers.edit', 'customers.show') ? 'active' : '' }}">
-                    <span class="nav-ico"><i class="fas fa-users"></i></span><span class="nav-label">Customers List</span>
-                </a>
-                <a href="{{ route('vehicles.create') }}" class="{{ request()->routeIs('vehicles.create') ? 'active' : '' }}">
-                    <span class="nav-ico"><i class="fas fa-plus-circle"></i></span><span class="nav-label">Add Customers &amp; Vehicle Names</span>
-                </a>
-                <a href="{{ route('vehicles.index') }}" class="{{ request()->routeIs('vehicles.index', 'vehicles.edit', 'vehicles.show') ? 'active' : '' }}">
-                    <span class="nav-ico"><i class="fas fa-car"></i></span><span class="nav-label">Vehicles &amp; Customers List</span>
-                </a>
-                <a href="{{ route('heads.create') }}" class="{{ request()->routeIs('heads.create') ? 'active' : '' }}">
-                    <span class="nav-ico"><i class="fas fa-layer-group"></i></span><span class="nav-label">Add Heads</span>
-                </a>
-
-                <div class="nav-section">Products</div>
-                <a href="{{ route('products.create') }}" class="{{ request()->routeIs('products.create') ? 'active' : '' }}">
-                    <span class="nav-ico"><i class="fas fa-plus-circle"></i></span><span class="nav-label">Add New Products</span>
-                </a>
-                <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.index', 'products.edit', 'products.show') ? 'active' : '' }}">
-                    <span class="nav-ico"><i class="fas fa-boxes-stacked"></i></span><span class="nav-label">Products List</span>
-                </a>
-
-                <div class="nav-section">Daily Sale</div>
-                <a href="{{ route('sales.create') }}" class="{{ request()->routeIs('sales.create') ? 'active' : '' }}">
-                    <span class="nav-ico"><i class="fas fa-cart-plus"></i></span><span class="nav-label">Add New Sale</span>
-                </a>
-                <a href="{{ route('sales.index') }}" class="{{ request()->routeIs('sales.index', 'sales.edit') ? 'active' : '' }}">
-                    <span class="nav-ico"><i class="fas fa-receipt"></i></span><span class="nav-label">Sales List</span>
-                </a>
-
-                <div class="nav-section">Payments &amp; Ledger</div>
-                <a href="{{ route('payments.create') }}" class="{{ request()->routeIs('payments.create') ? 'active' : '' }}">
-                    <span class="nav-ico"><i class="fas fa-hand-holding-dollar"></i></span><span class="nav-label">Receive Payment</span>
-                </a>
-                <a href="{{ route('payments.index') }}" class="{{ request()->routeIs('payments.index', 'payments.show', 'payments.edit') ? 'active' : '' }}">
-                    <span class="nav-ico"><i class="fas fa-money-check-dollar"></i></span><span class="nav-label">Payments List</span>
-                </a>
-                <a href="{{ route('customers.index') }}" class="{{ request()->routeIs('customers.khata', 'customers.khata.print') ? 'active' : '' }}">
-                    <span class="nav-ico"><i class="fas fa-book-open"></i></span><span class="nav-label">Customer Ledger</span>
-                </a>
-
-                <div class="nav-section">Reports</div>
-                <a href="{{ route('sales.form') }}" class="{{ request()->routeIs('sales.form', 'sales.view') ? 'active' : '' }}">
-                    <span class="nav-ico"><i class="fas fa-calendar-day"></i></span><span class="nav-label">Daily Reports Of Bills</span>
-                </a>
-                <a href="{{ route('sales.report') }}" class="{{ request()->routeIs('sales.report') ? 'active' : '' }}">
-                    <span class="nav-ico"><i class="fas fa-file-invoice"></i></span><span class="nav-label">Generate Bills For Customer Name</span>
-                </a>
-                <a href="{{ route('vehicle.bills') }}" class="{{ request()->routeIs('vehicle.bills') ? 'active' : '' }}">
-                    <span class="nav-ico"><i class="fas fa-truck"></i></span><span class="nav-label">Generate Bills For Vehicle Name</span>
-                </a>
-                <a href="{{ route('saved.bills') }}" class="{{ request()->routeIs('saved.bills', 'bills.show') ? 'active' : '' }}">
-                    <span class="nav-ico"><i class="fas fa-clock-rotate-left"></i></span><span class="nav-label">Generated Bills Saved History</span>
-                </a>
-                <a href="{{ route('heads.report') }}" class="{{ request()->routeIs('heads.report', 'heads.edit') ? 'active' : '' }}">
-                    <span class="nav-ico"><i class="fas fa-chart-column"></i></span><span class="nav-label">Heads &amp; Products Reports</span>
-                </a>
-
-                <div class="nav-section">Account</div>
-                <a href="{{ route('profile.edit') }}" class="{{ request()->routeIs('profile.*') ? 'active' : '' }}">
-                    <span class="nav-ico"><i class="fas fa-user-gear"></i></span><span class="nav-label">Profile</span>
-                </a>
+                @foreach($navGroups as $group)
+                    @php
+                        $groupOpen = collect($group['items'])->contains(fn ($item) => ! empty($item['active']) && request()->routeIs($item['active']));
+                        $groupId = 'navGroup'.$loop->index;
+                    @endphp
+                    <button type="button" class="nav-group-toggle {{ $groupOpen ? 'group-active' : '' }}" data-bs-toggle="collapse" data-bs-target="#{{ $groupId }}" aria-expanded="{{ $groupOpen ? 'true' : 'false' }}" aria-controls="{{ $groupId }}">
+                        <span class="nav-ico"><i class="fas {{ $group['icon'] }}"></i></span>
+                        <span class="nav-label">{{ $group['label'] }}</span>
+                        <i class="fas fa-chevron-down nav-chev"></i>
+                    </button>
+                    <div class="collapse {{ $groupOpen ? 'show' : '' }}" id="{{ $groupId }}">
+                        <div class="nav-sub">
+                            @foreach($group['items'] as $item)
+                                @if($item['route'])
+                                    <a href="{{ route($item['route']) }}" class="{{ ! empty($item['active']) && request()->routeIs($item['active']) ? 'active' : '' }}">
+                                        <span class="nav-dot"></span><span class="nav-label">{{ $item['label'] }}</span>
+                                    </a>
+                                @else
+                                    <form method="POST" action="{{ route('logout') }}" class="m-0">
+                                        @csrf
+                                        <button type="submit" class="nav-sub-logout">
+                                            <span class="nav-dot"></span><span class="nav-label">{{ $item['label'] }}</span>
+                                        </button>
+                                    </form>
+                                @endif
+                            @endforeach
+                        </div>
+                    </div>
+                @endforeach
             </nav>
         </aside>
         <!-- Sidebar End -->
@@ -121,31 +148,31 @@
             <!-- Topbar Start -->
             @php
                 $pageTitles = [
-                    'dashboard' => ['Dashboard', 'Aaj ka khulasa aur recent bills'],
+                    'dashboard' => ['Dashboard', 'Today\'s overview and recent bills'],
                     'customers.index' => ['Customers', 'Customers list'],
-                    'customers.create' => ['Customers', 'Naya customer add karein'],
-                    'customers.edit' => ['Customers', 'Customer edit karein'],
-                    'customers.show' => ['Customers', 'Customer detail'],
+                    'customers.create' => ['Customers', 'Add a new customer'],
+                    'customers.edit' => ['Customers', 'Edit customer'],
+                    'customers.show' => ['Customers', 'Customer details'],
                     'vehicles.index' => ['Vehicles', 'Vehicles & customers list'],
-                    'vehicles.create' => ['Vehicles', 'Customer aur vehicle add karein'],
-                    'vehicles.edit' => ['Vehicles', 'Vehicle edit karein'],
-                    'vehicles.show' => ['Vehicles', 'Vehicle detail'],
-                    'heads.create' => ['Heads', 'Naya head add karein'],
-                    'heads.edit' => ['Heads', 'Head edit karein'],
+                    'vehicles.create' => ['Vehicles', 'Add a customer and vehicle'],
+                    'vehicles.edit' => ['Vehicles', 'Edit vehicle'],
+                    'vehicles.show' => ['Vehicles', 'Vehicle details'],
+                    'heads.create' => ['Heads', 'Add a new head'],
+                    'heads.edit' => ['Heads', 'Edit head'],
                     'heads.report' => ['Reports', 'Heads & products report'],
                     'products.index' => ['Products', 'Products list'],
-                    'products.create' => ['Products', 'Naya product add karein'],
-                    'products.edit' => ['Products', 'Product edit karein'],
-                    'products.show' => ['Products', 'Product detail'],
-                    'sales.create' => ['Daily Sale', 'Nayi sale entry'],
+                    'products.create' => ['Products', 'Add a new product'],
+                    'products.edit' => ['Products', 'Edit product'],
+                    'products.show' => ['Products', 'Product details'],
+                    'sales.create' => ['Daily Sale', 'New sale entry'],
                     'sales.index' => ['Daily Sale', 'Sales list'],
-                    'sales.edit' => ['Daily Sale', 'Sale edit karein'],
+                    'sales.edit' => ['Daily Sale', 'Edit sale'],
                     'sales.form' => ['Reports', 'Daily bills report'],
                     'sales.view' => ['Reports', 'Daily bills report'],
-                    'sales.report' => ['Reports', 'Customer bill generate karein'],
-                    'vehicle.bills' => ['Reports', 'Vehicle bill generate karein'],
+                    'sales.report' => ['Reports', 'Generate a customer bill'],
+                    'vehicle.bills' => ['Reports', 'Generate a vehicle bill'],
                     'saved.bills' => ['Reports', 'Saved bills history'],
-                    'bills.show' => ['Reports', 'Bill detail'],
+                    'bills.show' => ['Reports', 'Bill details'],
                     'payments.index' => ['Payments & Ledger', 'Payments list'],
                     'payments.create' => ['Payments & Ledger', 'Receive a payment'],
                     'payments.edit' => ['Payments & Ledger', 'Edit payment'],
@@ -156,7 +183,8 @@
                 ];
                 [$pageTitle, $pageSub] = $pageTitles[request()->route()?->getName() ?? ''] ?? ['Billing Software', 'Smart Billing Solutions'];
                 $userName = auth()->user()->name ?? 'Admin';
-                $initials = collect(explode(' ', trim($userName)))->filter()->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('') ?: 'A';
+                $initials = auth()->user()?->initials() ?? 'A';
+                $avatarUrl = auth()->user()?->avatarUrl();
             @endphp
             <div class="theme-topbar">
                 <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu">
@@ -169,7 +197,11 @@
                 <div class="ms-auto">
                     <div class="dropdown">
                         <button type="button" class="user-menu-btn" id="userMenuBtn" data-bs-toggle="dropdown" aria-expanded="false">
-                            <span class="user-avatar">{{ $initials }}</span>
+                            @if($avatarUrl)
+                                <img src="{{ $avatarUrl }}" alt="{{ $userName }}" class="user-avatar-img">
+                            @else
+                                <span class="user-avatar">{{ $initials }}</span>
+                            @endif
                             <span class="d-none d-sm-block">
                                 <span class="user-name d-block">{{ $userName }}</span>
                                 <span class="user-role d-block">Administrator</span>
@@ -179,8 +211,17 @@
                         <ul class="dropdown-menu dropdown-menu-end user-dropdown" aria-labelledby="userMenuBtn">
                             <li>
                                 <div class="dropdown-header">
-                                    <div class="ud-name">{{ $userName }}</div>
-                                    <div class="ud-email">{{ auth()->user()->email ?? '' }}</div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        @if($avatarUrl)
+                                            <img src="{{ $avatarUrl }}" alt="{{ $userName }}" class="user-avatar-img">
+                                        @else
+                                            <span class="user-avatar">{{ $initials }}</span>
+                                        @endif
+                                        <div>
+                                            <div class="ud-name">{{ $userName }}</div>
+                                            <div class="ud-email">{{ auth()->user()->email ?? '' }}</div>
+                                        </div>
+                                    </div>
                                 </div>
                             </li>
                             <li>

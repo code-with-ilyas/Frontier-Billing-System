@@ -182,7 +182,7 @@
                                                 </button>
                                             </form>
                                         @elseif($entry['type'] === 'bill')
-                                            <a href="{{ route('bills.show', $entry['bill']) }}" class="btn btn-info btn-sm" title="Bill dekhen"><i class="fas fa-eye"></i></a>
+                                            <a href="{{ route('bills.show', $entry['bill']) }}" class="btn btn-info btn-sm" title="View bill"><i class="fas fa-eye"></i></a>
                                         @endif
                                     </td>
                                 </tr>

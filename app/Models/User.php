@@ -21,6 +21,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'avatar',
     ];
 
     /**
@@ -44,5 +45,29 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Public URL of the user's avatar, built from the current request
+     * host so it keeps working on Laragon even when APP_URL points
+     * at a different (unresolvable) host. Null when no avatar is set.
+     */
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar ? url('storage/'.$this->avatar) : null;
+    }
+
+    /**
+     * Up to two uppercase initials from the user's name (avatar fallback).
+     */
+    public function initials(): string
+    {
+        $initials = collect(explode(' ', trim((string) $this->name)))
+            ->filter()
+            ->take(2)
+            ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
+            ->implode('');
+
+        return $initials !== '' ? $initials : 'A';
     }
 }

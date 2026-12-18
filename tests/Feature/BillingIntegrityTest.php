@@ -315,11 +315,11 @@ test('dashboard shows real stats and recent bills', function () {
 
     $this->actingAs($user)->get('/dashboard')
         ->assertOk()
-        ->assertSee('Aaj ki Sale')
+        ->assertSee("Today's Sales", false)
         ->assertSee('Rs 400.00')
-        ->assertSee('Aaj ke Bills')
-        ->assertSee('Kul Customers')
-        ->assertSee('Is Mahine ki Sale')
+        ->assertSee("Today's Bills", false)
+        ->assertSee('Total Customers')
+        ->assertSee("This Month's Sales", false)
         ->assertSee('INV-0001');
 });
 

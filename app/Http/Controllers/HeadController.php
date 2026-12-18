@@ -61,7 +61,7 @@ class HeadController extends Controller
 
         if ($hasSales) {
             return redirect()->route('heads.report')
-                ->with('error', 'Is head ki sales maujood hain, is liye ye delete nahi ho sakta. Purane bills mehfooz rahenge.');
+                ->with('error', 'This head has sales and cannot be deleted. Old bills will remain safe.');
         }
 
         $head->delete();

@@ -46,7 +46,7 @@
                                     <a href="{{ route('vehicles.show', $vehicle) }}">{{ $vehicle->vehicle_number }}</a>
                                 </p>
                             @empty
-                                <p class="mb-0 text-muted">Is customer ki koi vehicle nahi — bill phir bhi ban sakta hai.</p>
+                                <p class="mb-0 text-muted">This customer has no vehicle — bills can still be generated.</p>
                             @endforelse
                         </div>
 
@@ -58,7 +58,7 @@
                                     — {{ $bill->bill_date }} — Rs {{ number_format($bill->total_amount, 2) }}
                                 </p>
                             @empty
-                                <p class="mb-0 text-muted">Abhi tak koi bill nahi.</p>
+                                <p class="mb-0 text-muted">No bills yet.</p>
                             @endforelse
                         </div>
                     </div>
