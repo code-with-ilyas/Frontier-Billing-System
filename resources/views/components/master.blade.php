@@ -253,6 +253,11 @@
                                         <i class="fas fa-users-gear"></i> Manage Users
                                     </a>
                                 </li>
+                                <li>
+                                    <a class="dropdown-item" href="{{ route('backups.index') }}">
+                                        <i class="fas fa-database"></i> Backups
+                                    </a>
+                                </li>
                             @endif
                             <li><hr class="dropdown-divider"></li>
                             <li>

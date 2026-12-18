@@ -142,6 +142,11 @@
                                     <a href="{{ route('vehicles.edit', $vehicle) }}" class="btn btn-sm btn-edit me-1">
                                         <i class="fas fa-edit"></i> Edit
                                     </a>
+                                    @if(($vehicle->sales_count ?? 0) > 0)
+                                    <button class="btn btn-sm btn-delete" disabled title="This vehicle has sales and cannot be deleted">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                    @else
                                     <form action="{{ route('vehicles.destroy', $vehicle) }}" method="POST" class="d-inline">
                                         @csrf
                                         @method('DELETE')
@@ -149,6 +154,7 @@
                                             <i class="fas fa-trash"></i> Delete
                                         </button>
                                     </form>
+                                    @endif
                                     @endif
                                 </td>
                             </tr>
