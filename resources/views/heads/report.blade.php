@@ -88,7 +88,7 @@
     <div class="container mt-5">
         <div class="card-custom">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h4 class="fw-bold text-dark mb-0">🧾 Heads & Products Report</h4>
+                <h4 class="fw-bold text-dark mb-0"><i class="fas fa-chart-column me-2" style="color:#be123c"></i>Heads &amp; Products Report</h4>
                 <div class="d-flex gap-2">
                     <input type="text" id="searchInput" placeholder="Search by Head or Product...">
                 </div>

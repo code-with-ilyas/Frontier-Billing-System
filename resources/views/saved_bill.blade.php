@@ -561,7 +561,7 @@
             if (!list || list.length === 0) {
                 wrapper.innerHTML = `
                     <div class="empty-state">
-                        <i style="font-size:36px;color:#0b56a3;">📄</i>
+                        <i style="font-size:36px;color:#be123c;">📄</i>
                         <h3 style="margin:12px 0 6px;">No Saved Bills Found</h3>
                         <p style="margin:0;color:#64748b;">No bills match your current filters. Try adjusting your search criteria.</p>
                     </div>

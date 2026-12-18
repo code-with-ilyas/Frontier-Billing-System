@@ -53,7 +53,7 @@
         <div class="card shadow-lg p-4 card-custom" style="min-width: 420px;">
             <!-- Header -->
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h4 class="fw-bold text-dark mb-0">✏️ Edit Product</h4>
+                <h4 class="fw-bold text-dark mb-0"><i class="fas fa-pen me-2" style="color:#be123c"></i>Edit Product</h4>
                 <button type="submit" form="productForm" class="btn btn-warning-custom px-3">Update</button>
             </div>
 

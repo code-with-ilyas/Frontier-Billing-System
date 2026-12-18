@@ -6,13 +6,13 @@
             </div>
             <br>
 
-            <!-- Sexy Yellow Search Bar (Live AJAX) -->
+            <!-- Search Bar (Live AJAX) -->
             <div class="mb-4">
                 <div class="d-flex align-items-center bg-white shadow rounded-pill px-3 py-2"
-                    style="border: 2px solid #ffc107; backdrop-filter: blur(6px);">
+                    style="border: 2px solid #f3d7de; backdrop-filter: blur(6px);">
 
                     <!-- Search Icon -->
-                    <i class="fas fa-search me-2" style="color: #ffc107; font-size:18px;"></i>
+                    <i class="fas fa-search me-2" style="color: #be123c; font-size:18px;"></i>
 
                     <!-- Input -->
                     <input type="text" id="searchInput"

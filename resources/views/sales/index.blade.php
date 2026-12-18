@@ -110,7 +110,7 @@
     <div class="container mt-5">
         <div class="card-custom">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h4 class="fw-bold text-dark mb-0">💰 All Sales</h4>
+                <h4 class="fw-bold text-dark mb-0"><i class="fas fa-receipt me-2" style="color:#be123c"></i>All Sales</h4>
                 <a href="{{ route('sales.create') }}" class="btn btn-gold px-3">
                     <i class="fas fa-plus-circle me-1"></i> Add Sale
                 </a>

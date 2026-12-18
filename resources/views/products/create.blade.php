@@ -56,7 +56,7 @@
             <!-- Header -->
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h4 class="fw-bold text-dark mb-0">
-                    {{ isset($product) ? '✏️ Edit Product' : '🟢 Add New Product' }}
+                    <i class="fas fa-box me-2" style="color:#be123c"></i>{{ isset($product) ? 'Edit Product' : 'Add New Product' }}
                 </h4>
                 <button type="submit" form="productForm" class="btn btn-warning-custom px-3">
                     {{ isset($product) ? 'Update' : 'Save' }}

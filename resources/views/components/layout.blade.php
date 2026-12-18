@@ -4,67 +4,75 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-    <meta name="description" content="" />
-    <meta name="author" content="" />
-    <title>FRONTIER BILLING SYSTEM</title>
+    <meta name="description" content="Billing Software — Smart Billing Solutions. Monthly customer bills, vehicle-wise billing, sales entry and reports." />
+    <title>Billing Software — Smart Billing Solutions</title>
 
-    <link rel="icon" type="image/png" href="{{ asset('assets/assets/img/invoice.png') }}">
+    <!-- Favicon -->
+    <x-brand-favicon />
 
-   
-    <!-- Font Awesome icons (free version) -->
-    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+    <!-- Icons (self-hosted) -->
+    <link href="{{ asset('css/fontawesome.css') }}" rel="stylesheet" />
+    <link href="{{ asset('css/bootstrap-icons.css') }}" rel="stylesheet" />
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css?family=Varela+Round" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet" />
 
-    <!-- Core theme CSS -->
-    <link href="{{ asset('assets/css/styles.css') }}" rel="stylesheet" />
+    <!-- Bootstrap -->
+    <link href="{{ asset('admin_assets/css/bootstrap.min.css') }}" rel="stylesheet" />
+
+    <!-- Burgundy Wine Theme -->
+    <link href="{{ asset('css/theme.css') }}" rel="stylesheet" />
 </head>
 
 <body id="page-top">
 
     <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-light fixed-top shadow-sm" id="mainNav">
+    <nav class="navbar navbar-expand-lg home-nav sticky-top" id="mainNav">
         <div class="container px-4 px-lg-5">
-            <a class="navbar-brand fw-bold text-uppercase text-dark" href="#page-top">
-                FRONTIER BILLING SYSTEM
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url('/') }}">
+                <x-brand-logo variant="full" />
             </a>
-            <button class="navbar-toggler navbar-toggler-right" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarResponsive"
+                aria-controls="navbarResponsive" aria-expanded="false" aria-label="Toggle navigation">
                 Menu <i class="fas fa-bars"></i>
             </button>
             <div class="collapse navbar-collapse" id="navbarResponsive">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a href="{{ route('login') }}"
-                            class="btn btn-dark fw-bold text-uppercase px-4 py-2 rounded-pill shadow-sm">
-                            LOGIN
-                        </a>
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                    <li class="nav-item"><a class="nav-link fw-bold" href="#features">Features</a></li>
+                    <li class="nav-item"><a class="nav-link fw-bold" href="#how-it-works">How It Works</a></li>
+                    <li class="nav-item"><a class="nav-link fw-bold" href="#contact">Contact</a></li>
+                    <li class="nav-item ms-lg-3">
+                        @auth
+                            <a href="{{ route('dashboard') }}" class="btn btn-primary fw-bold text-uppercase px-4 py-2 rounded-pill shadow-sm">
+                                <i class="fas fa-gauge-high me-1"></i> Dashboard
+                            </a>
+                        @else
+                            <a href="{{ route('login') }}" class="btn btn-primary fw-bold text-uppercase px-4 py-2 rounded-pill shadow-sm">
+                                <i class="fas fa-right-to-bracket me-1"></i> Login
+                            </a>
+                        @endauth
                     </li>
                 </ul>
             </div>
         </div>
     </nav>
 
-
-    <!-- Masthead -->
-    <header class="masthead">
-        <div class="container px-4 px-lg-5 d-flex h-100 align-items-center justify-content-center">
-            <div class="d-flex justify-content-center">
-                <div class="text-center">
-                    <h1 class="mx-auto my-0 text-uppercase fw-bold">Frontier Billing System</h1>
-                    <h2 class="text-white-50 mx-auto mt-3 mb-4">
-                        A modern and user-friendly billing solution to manage invoices, customers, and payments efficiently.
-                    </h2>
-
-
-                </div>
-            </div>
-        </div>
-    </header>
-
     {{ $slot }}
 
+    <!-- Footer -->
+    <footer class="home-footer">
+        <div class="container px-4 px-lg-5 d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <x-brand-logo variant="full" />
+                <span><strong class="text-white">Billing Software</strong> — Smart Billing Solutions</span>
+            </div>
+            <div class="small">&copy; {{ date('Y') }} Billing Software. All Rights Reserved.</div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap core JS -->
+    <script src="{{ asset('admin_assets/js/bootstrap.bundle.min.js') }}"></script>
 </body>
 
 </html>
