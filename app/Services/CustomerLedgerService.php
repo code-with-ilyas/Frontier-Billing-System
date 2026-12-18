@@ -307,6 +307,147 @@ class CustomerLedgerService
     }
 
     /**
+     * Age (in whole days) of a debit dated $date, as of $asOf.
+     * Future-dated debits count as age 0 (Current bucket).
+     */
+    private function ageInDays(Carbon $date, Carbon $asOf): int
+    {
+        $days = intdiv($asOf->copy()->startOfDay()->timestamp - $date->copy()->startOfDay()->timestamp, 86400);
+
+        return max(0, $days);
+    }
+
+    /**
+     * Outstanding-balance aging for a customer (Phase B2).
+     *
+     * Every unpaid debit (the FIFO "remaining" of the opening
+     * balance and of each bill) is bucketed by its age today:
+     * Current (0–30 days), 31–60, 61–90, Over 90. Because payments
+     * clear the oldest debit first, the remaining amounts are
+     * always the NEWEST debits — a partial payment therefore
+     * shrinks the oldest buckets first.
+     *
+     * Opening balance age: counted from the customer's
+     * starting_date; when no starting date is known the opening
+     * balance is pre-system debt of unknown age and lands in
+     * Over 90.
+     *
+     * The four buckets always sum to the outstanding balance
+     * (max(baqaya, 0)); an advance customer has all-zero buckets.
+     *
+     * @return array{current: float, days_31_60: float, days_61_90: float,
+     *               over_90: float, outstanding: float, advance: float}
+     */
+    public function aging(Customer $customer, ?Carbon $asOf = null): array
+    {
+        $asOf ??= now();
+        ['bills' => $bills] = $this->records($customer);
+        $allocations = $this->allocations($customer);
+        $summary = $this->summary($customer);
+
+        $buckets = ['current' => 0, 'days_31_60' => 0, 'days_61_90' => 0, 'over_90' => 0];
+
+        $bucketFor = function (int $ageDays) use (&$buckets): string {
+            return match (true) {
+                $ageDays <= 30 => 'current',
+                $ageDays <= 60 => 'days_31_60',
+                $ageDays <= 90 => 'days_61_90',
+                default => 'over_90',
+            };
+        };
+
+        $openingRemaining = $this->paisa($allocations['opening']['remaining']);
+        if ($openingRemaining > 0) {
+            $age = $customer->starting_date
+                ? $this->ageInDays(Carbon::parse($customer->starting_date), $asOf)
+                : PHP_INT_MAX; // unknown age → Over 90
+            $buckets[$bucketFor($age)] += $openingRemaining;
+        }
+
+        foreach ($bills as $bill) {
+            $remaining = $this->paisa($allocations['bills'][$bill->id]['remaining'] ?? 0);
+            if ($remaining <= 0) {
+                continue;
+            }
+            $age = $this->ageInDays(Carbon::parse($bill->bill_date), $asOf);
+            $buckets[$bucketFor($age)] += $remaining;
+        }
+
+        return [
+            'current' => $this->rupees($buckets['current']),
+            'days_31_60' => $this->rupees($buckets['days_31_60']),
+            'days_61_90' => $this->rupees($buckets['days_61_90']),
+            'over_90' => $this->rupees($buckets['over_90']),
+            'outstanding' => $this->rupees(max(0, $this->paisa($summary['baqaya']))),
+            'advance' => $summary['advance'],
+        ];
+    }
+
+    /**
+     * One Outstanding Report row for a customer: headline figures
+     * plus aging buckets and last payment date.
+     *
+     * @return array<string, mixed>
+     */
+    public function reportRow(Customer $customer, ?Carbon $asOf = null): array
+    {
+        $summary = $this->summary($customer);
+        $aging = $this->aging($customer, $asOf);
+
+        return [
+            'customer' => $customer,
+            'total_billed' => $this->rupees($this->paisa($summary['opening_balance']) + $this->paisa($summary['total_bills'])),
+            'total_received' => $summary['total_payments'],
+            'baqaya' => $summary['baqaya'],
+            'outstanding' => $aging['outstanding'],
+            'advance' => $aging['advance'],
+            'current' => $aging['current'],
+            'days_31_60' => $aging['days_31_60'],
+            'days_61_90' => $aging['days_61_90'],
+            'over_90' => $aging['over_90'],
+            'last_payment_date' => $summary['last_payment']?->payment_date
+                ? Carbon::parse($summary['last_payment']->payment_date)
+                : null,
+        ];
+    }
+
+    /**
+     * Portfolio figures for the Outstanding Report cards and the
+     * dashboard balance cards.
+     *
+     * @return array{total_outstanding: float, over_90: float,
+     *               over_90_customers: int, received_this_month: float}
+     */
+    public function portfolioTotals(Collection $customers, ?Carbon $asOf = null): array
+    {
+        $asOf ??= now();
+
+        $totalOutstanding = 0;
+        $over90 = 0;
+        $over90Customers = 0;
+
+        foreach ($customers as $customer) {
+            $aging = $this->aging($customer, $asOf);
+            $totalOutstanding += $this->paisa($aging['outstanding']);
+            $over90 += $this->paisa($aging['over_90']);
+            if ($aging['over_90'] > 0) {
+                $over90Customers++;
+            }
+        }
+
+        $receivedThisMonth = Payment::whereYear('payment_date', $asOf->year)
+            ->whereMonth('payment_date', $asOf->month)
+            ->sum('amount');
+
+        return [
+            'total_outstanding' => $this->rupees($totalOutstanding),
+            'over_90' => $this->rupees($over90),
+            'over_90_customers' => $over90Customers,
+            'received_this_month' => $this->rupees($this->paisa($receivedThisMonth)),
+        ];
+    }
+
+    /**
      * Baqaya block figures for a date-range (monthly) customer bill.
      * previous + period debits − period payments = balance at range
      * end, so the printed block always foots against the khata.

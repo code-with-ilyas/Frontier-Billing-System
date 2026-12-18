@@ -25,6 +25,11 @@
                         </div>
 
                         <div class="mb-3">
+                            <h6 class="fw-bold text-dark">Phone / WhatsApp:</h6>
+                            <p class="mb-0">{{ $customer->phone ?: 'Not added yet' }}</p>
+                        </div>
+
+                        <div class="mb-3">
                             <h6 class="fw-bold text-dark">Description:</h6>
                             <p class="mb-0">{{ $customer->description }}</p>
                         </div>

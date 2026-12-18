@@ -23,6 +23,12 @@
                                     value="{{ old('customer_name', $customer->customer_name) }}" required>
                             </div>
                             <div class="mb-2">
+                                <label class="form-label fw-bold text-dark">Phone / WhatsApp</label>
+                                <input type="text" name="phone" class="form-control form-control-sm" placeholder="03xx-xxxxxxx"
+                                    value="{{ old('phone', $customer->phone) }}">
+                                <div class="form-text">Used for WhatsApp payment reminders from the Outstanding Report.</div>
+                            </div>
+                            <div class="mb-2">
                                 <label class="form-label fw-bold text-dark">Description</label>
                                 <textarea name="description" class="form-control form-control-sm" rows="2">{{ old('description', $customer->description) }}</textarea>
                             </div>

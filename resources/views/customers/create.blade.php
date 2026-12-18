@@ -19,7 +19,12 @@
                            
                             <div class="mb-2">
                                 <label class="form-label fw-bold text-dark">Customer Name</label>
-                                <input type="text" name="customer_name" class="form-control form-control-sm" required>
+                                <input type="text" name="customer_name" class="form-control form-control-sm" value="{{ old('customer_name') }}" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label fw-bold text-dark">Phone / WhatsApp</label>
+                                <input type="text" name="phone" class="form-control form-control-sm" placeholder="03xx-xxxxxxx" value="{{ old('phone') }}">
+                                <div class="form-text">Used for WhatsApp payment reminders from the Outstanding Report.</div>
                             </div>
                             <div class="mb-2">
                                 <label class="form-label fw-bold text-dark">Description</label>

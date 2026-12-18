@@ -55,6 +55,7 @@ class CustomerController extends Controller
     {
         $validated = $request->validate([
             'customer_name' => 'required|string|max:255',
+            'phone' => 'nullable|string|max:30',
             'description' => 'nullable|string|max:2000',
             'starting_date' => 'required|date',
             'opening_balance' => 'nullable|numeric|min:0|max:9999999999.99',
@@ -84,6 +85,7 @@ class CustomerController extends Controller
     {
         $validated = $request->validate([
             'customer_name' => 'required|string|max:255',
+            'phone' => 'nullable|string|max:30',
             'description' => 'nullable|string|max:2000',
             'starting_date' => 'required|date',
             'opening_balance' => 'nullable|numeric|min:0|max:9999999999.99',
