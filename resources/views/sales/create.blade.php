@@ -1,8 +1,8 @@
 <x-master>
     <!-- Include Select2 CSS and JS -->
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <link href="{{ asset('admin_assets/css/select2.min.css') }}" rel="stylesheet" />
+    <script src="{{ asset('admin_assets/js/jquery.min.js') }}"></script>
+    <script src="{{ asset('admin_assets/js/select2.min.js') }}"></script>
 
     <style>
         body {
@@ -109,6 +109,16 @@
             word-wrap: break-word;
         }
 
+        /* Keep every column reachable: the details table scrolls
+           sideways inside its card instead of clipping columns. */
+        #saleTable {
+            min-width: 620px;
+        }
+
+        .select2-container {
+            width: 100% !important;
+        }
+
         .h-100 {
             min-height: 300px;
         }
@@ -127,46 +137,54 @@
 
                     <form id="saleForm" method="POST" action="{{ route('sales.store') }}">
                         @csrf
+                        <input type="hidden" name="form_token" value="{{ $formToken }}">
+
+                        @if($errors->any())
+                            <div class="alert alert-danger shadow-sm">
+                                <ul class="mb-0">
+                                    @foreach($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
 
                         <div class="sale-form-row mb-2">
                             <div class="form-group">
                                 <label class="form-label">Entry Date</label>
-                                <input type="text" name="entry_date" id="entry_date" class="form-control form-control-sm" required>
+                                <input type="text" name="entry_date" id="entry_date" class="form-control form-control-sm" value="{{ old('entry_date', now()->format('d/m/Y')) }}" required>
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Issue Date</label>
-                                <input type="text" name="issue_date" id="issue_date" class="form-control form-control-sm" required>
+                                <input type="text" name="issue_date" id="issue_date" class="form-control form-control-sm" value="{{ old('issue_date', now()->format('d/m/Y')) }}" required>
                             </div>
                         </div>
 
                         <div class="sale-form-row mb-2">
                             <div class="form-group">
                                 <label class="form-label">Bill Month</label>
-                                <input type="text" name="bill_month" id="bill_month" class="form-control form-control-sm" required>
+                                <input type="text" name="bill_month" id="bill_month" class="form-control form-control-sm" value="{{ old('bill_month', now()->format('F')) }}" required>
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Bill Year</label>
-                                <input type="text" name="bill_year" id="bill_year" class="form-control form-control-sm" required>
+                                <input type="text" name="bill_year" id="bill_year" class="form-control form-control-sm" value="{{ old('bill_year', now()->format('Y')) }}" required>
                             </div>
                         </div>
 
                         <div class="sale-form-row mb-2">
                             <div class="form-group">
                                 <label class="form-label">Customer Name</label>
-                                <select name="customer_name" id="customerSelect" class="form-control form-control-sm select2" required>
+                                <select name="customer_id" id="customerSelect" class="form-control form-control-sm select2" required>
                                     <option value="">Select Customer</option>
                                     @foreach($customers as $customer)
-                                    <option value="{{ $customer->customer_name }}">{{ $customer->customer_name }}</option>
+                                    <option value="{{ $customer->id }}">{{ $customer->customer_name }}</option>
                                     @endforeach
                                 </select>
                             </div>
                             <div class="form-group">
                                 <label class="form-label">Vehicle Number</label>
                                 <select name="vehicle_number" id="vehicleSelect" class="form-control form-control-sm select2">
-                                    <option value="">Select Vehicle</option>
-                                    @foreach($vehicles as $vehicle)
-                                    <option value="{{ $vehicle->vehicle_number }}">{{ $vehicle->vehicle_number }}</option>
-                                    @endforeach
+                                    <option value="">Pehle customer select karein</option>
                                 </select>
                             </div>
                         </div>
@@ -274,6 +292,12 @@
                 }
             });
 
+            function escapeHtml(value) {
+                return String(value ?? '').replace(/[&<>"']/g, function (ch) {
+                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[ch];
+                });
+            }
+
             $(document).ready(function() {
 
                 function formatToday() {
@@ -291,26 +315,28 @@
                 }));
                 $('#bill_year').val(new Date().getFullYear());
 
-                $('.select2').select2({
-                    placeholder: "Select an option",
-                    allowClear: true
-                });
+                if ($.fn.select2) {
+                    $('.select2').select2({
+                        placeholder: "Select an option",
+                        allowClear: true
+                    });
+                }
 
                 $('#customerSelect').on('change', function() {
-                    let customerName = $(this).val();
+                    let customerId = $(this).val();
                     let vehicleSelect = $('#vehicleSelect');
                     vehicleSelect.html('<option value="">Select Vehicle</option>');
-                    if (customerName) {
+                    if (customerId) {
                         $.ajax({
-                            url: '/get-vehicles/' + customerName,
+                            url: '/get-vehicles/' + customerId,
                             type: 'GET',
                             success: function(vehicles) {
                                 if (vehicles.length > 0) {
                                     vehicles.forEach(vehicle => {
-                                        vehicleSelect.append(`<option value="${vehicle.id}">${vehicle.vehicle_number}</option>`);
+                                        vehicleSelect.append(`<option value="${escapeHtml(vehicle.vehicle_number)}" data-id="${vehicle.id}">${escapeHtml(vehicle.vehicle_number)}</option>`);
                                     });
                                 } else {
-                                    vehicleSelect.append('<option value="">No vehicles found</option>');
+                                    vehicleSelect.append('<option value="" disabled>Is customer ki koi vehicle nahi</option>');
                                 }
                             },
                             error: function() {
@@ -356,6 +382,8 @@
                         alert('Please add at least one sale item before saving.');
                         return false;
                     }
+                    // Double-click guard (server one-time token is the real protection)
+                    $('#saveBtn').prop('disabled', true).text('Saving...');
                     return true;
                 });
 
@@ -374,8 +402,8 @@
                                 tableBody.html('');
                                 if (data.length > 0) {
                                     data.forEach((item) => {
-                                        tableBody.append(`<tr><td>${item.id}</td><td>${item.product_name}</td></tr>`);
-                                        productSelect.append(`<option value="${item.id}" data-price="${item.price}">${item.id} - ${item.product_name}</option>`);
+                                        tableBody.append(`<tr><td>${item.id}</td><td>${escapeHtml(item.product_name)}</td></tr>`);
+                                        productSelect.append(`<option value="${item.id}" data-price="${item.price}">${item.id} - ${escapeHtml(item.product_name)}</option>`);
                                     });
                                 } else {
                                     tableBody.html('<tr><td colspan="2" class="text-center">No products found</td></tr>');
@@ -395,8 +423,8 @@
                     let issueDate = $('[name="issue_date"]').val();
                     let customerId = $('#customerSelect').val();
                     let customerName = $('#customerSelect option:selected').text();
-                    let vehicleId = $('#vehicleSelect').val();
-                    let vehicleText = $('#vehicleSelect option:selected').text();
+                    let vehicleId = $('#vehicleSelect option:selected').data('id') || '';
+                    let vehicleText = $('#vehicleSelect').val() || '';
                     let headId = $('#headSelect').val();
                     let headText = $('#headSelect option:selected').text();
                     let productId = $('#productSelect').val();
@@ -405,7 +433,7 @@
                     let rate = $('#rate').val();
                     let amount = (qty * rate).toFixed(2);
 
-                    if (!issueDate || !customerId || !headId || !productId || qty <= 0 || rate <= 0) {
+                    if (!issueDate || !customerId || !headId || !productId || qty <= 0 || rate === '' || rate < 0) {
                         alert('Please fill all fields correctly.');
                         return;
                     }
@@ -430,12 +458,12 @@
                     let row = `
                 <tr data-index="${saleItems.length - 1}">
                     <td>${counter++}</td>
-                    <td>${issueDate}</td>
-                    <td>${customerName}</td>
-                    <td>${vehicleText}</td>
-                    <td>${headText}</td>
-                    <td>${productText}</td>
-                    <td>${qty}</td>
+                    <td>${escapeHtml(issueDate)}</td>
+                    <td>${escapeHtml(customerName)}</td>
+                    <td>${escapeHtml(vehicleText)}</td>
+                    <td>${escapeHtml(headText)}</td>
+                    <td>${escapeHtml(productText)}</td>
+                    <td>${escapeHtml(qty)}</td>
                     <td>${parseFloat(rate).toFixed(2)}</td>
                     <td>${amount}</td>
                     <td>
@@ -466,19 +494,16 @@
                 });
 
                 function updateSaleItemsData() {
-                    $('#saleItemsData').html('');
+                    const container = $('#saleItemsData');
+                    container.html('');
                     saleItems.forEach((item, index) => {
-                        $('#saleItemsData').append(`
-                        <input type="hidden" name="sale_items[${index}][issue_date]" value="${item.issue_date}">
-                        <input type="hidden" name="sale_items[${index}][customer_id]" value="${item.customer_id}">
-                        <input type="hidden" name="sale_items[${index}][customer_name]" value="${item.customer_name}">
-                        <input type="hidden" name="sale_items[${index}][vehicle_id]" value="${item.vehicle_id}">
-                        <input type="hidden" name="sale_items[${index}][vehicle_number]" value="${item.vehicle_number}">
-                        <input type="hidden" name="sale_items[${index}][head_id]" value="${item.head_id}">
-                        <input type="hidden" name="sale_items[${index}][product_id]" value="${item.product_id}">
-                        <input type="hidden" name="sale_items[${index}][quantity]" value="${item.quantity}">
-                        <input type="hidden" name="sale_items[${index}][rate]" value="${item.rate}">
-                    `);
+                        ['issue_date', 'customer_id', 'customer_name', 'vehicle_id', 'vehicle_number', 'head_id', 'product_id', 'quantity', 'rate'].forEach(field => {
+                            container.append($('<input>', {
+                                type: 'hidden',
+                                name: `sale_items[${index}][${field}]`,
+                                value: item[field] ?? ''
+                            }));
+                        });
                     });
                 }
 

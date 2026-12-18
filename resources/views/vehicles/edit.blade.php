@@ -60,15 +60,21 @@
                 @method('PUT')
 
                 <div class="mb-3">
-                    <label class="form-label fw-bold text-dark">Customer Name:</label>
-                    <input type="text" name="customer_name" class="form-control border-dark"
-                           value="{{ $vehicle->customer_name }}" required>
+                    <label class="form-label fw-bold text-dark">Customer:</label>
+                    <select name="customer_id" class="form-control border-dark" required>
+                        <option value="">Select Customer</option>
+                        @foreach($customers as $customer)
+                            <option value="{{ $customer->id }}" @selected(old('customer_id', $vehicle->customer_id) == $customer->id)>{{ $customer->customer_name }}</option>
+                        @endforeach
+                    </select>
+                    @error('customer_id') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label fw-bold text-dark">Vehicle Number:</label>
                     <input type="text" name="vehicle_number" class="form-control border-dark"
-                           value="{{ $vehicle->vehicle_number }}" required>
+                           value="{{ old('vehicle_number', $vehicle->vehicle_number) }}" required>
+                    @error('vehicle_number') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
 
                 <div class="d-flex justify-content-end">

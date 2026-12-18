@@ -132,9 +132,12 @@
                             <tr>
                                <td>{{ $vehicles->firstItem() + $loop->index }}</td>
 
-                                <td>{{ $vehicle->customer_name }}</td>
+                                <td>{{ $vehicle->customer?->customer_name ?? $vehicle->customer_name }}</td>
                                 <td>{{ $vehicle->vehicle_number }}</td>
                                 <td>
+                                    <a href="{{ route('vehicles.show', $vehicle) }}" class="btn btn-sm btn-info me-1">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
                                     <a href="{{ route('vehicles.edit', $vehicle) }}" class="btn btn-sm btn-edit me-1">
                                         <i class="fas fa-edit"></i> Edit
                                     </a>

@@ -65,13 +65,23 @@
             <form id="vehicleForm" action="{{ route('vehicles.store') }}" method="POST">
                 @csrf
                 <div class="mb-3">
-                    <label class="form-label fw-bold text-dark">Customer Name:</label>
-                    <input type="text" name="customer_name" class="form-control border-dark enter-field" required>
+                    <label class="form-label fw-bold text-dark">Customer:</label>
+                    <select name="customer_id" class="form-control border-dark enter-field" required>
+                        <option value="">Select Customer</option>
+                        @foreach($customers as $customer)
+                            <option value="{{ $customer->id }}" @selected(old('customer_id') == $customer->id)>{{ $customer->customer_name }}</option>
+                        @endforeach
+                    </select>
+                    @if($customers->isEmpty())
+                        <small class="text-danger fw-bold">Pehle Customers module se customer add karein.</small>
+                    @endif
+                    @error('customer_id') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label fw-bold text-dark">Vehicle Number:</label>
-                    <input type="text" name="vehicle_number" class="form-control border-dark enter-field" required>
+                    <input type="text" name="vehicle_number" class="form-control border-dark enter-field" value="{{ old('vehicle_number') }}" required>
+                    @error('vehicle_number') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>
 
 

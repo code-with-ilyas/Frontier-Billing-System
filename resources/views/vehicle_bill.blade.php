@@ -364,7 +364,7 @@
                                         <a href="{{ route('vehicle.bills') }}" class="btn-filter btn-reset">
                                             <i class="fas fa-redo me-2"></i>Reset
                                         </a>
-                                        <button type="button" class="btn-filter btn-print" onclick="printAndSaveBill()">
+                                        <button type="button" class="btn-filter btn-print" onclick="printBill()">
                                             <i class="fas fa-print me-2"></i>Print Report
                                         </button>
                                     </div>
@@ -417,7 +417,7 @@
                     </div>
                 </div>
 
-                <div class="row"> <div class="col-md-12 text-center"> <strong>Bill No:</strong> <span id="billNumber">{{ $billNo ?? 1 }}</span> </div> </div>
+                <div class="row"> <div class="col-md-12 text-center"> <strong>Bill No:</strong> <span id="billNumber">{{ $billNo }}</span> </div> </div>
             </div>
 
             <!-- Sales Table -->
@@ -426,6 +426,7 @@
                 <thead>
                     <tr>
                         <th>S.NO</th>
+                        <th>Bill No</th>
                         <th>Product Name</th>
                         <th>Customer</th>
                         <th>Date</th>
@@ -438,8 +439,15 @@
                     @foreach($sales as $sale)
                     <tr>
                         <td>{{ $loop->iteration }}</td>
+                        <td>
+                            @if($sale->bill)
+                                <a href="{{ route('bills.show', $sale->bill) }}">{{ $sale->bill->bill_no }}</a>
+                            @else
+                                -
+                            @endif
+                        </td>
                         <td>{{ $sale->product->product_name ?? 'N/A' }}</td>
-                        <td>{{ $sale->customer_name }}</td>
+                        <td>{{ $sale->display_customer_name }}</td>
                         <td>{{ $sale->issue_date }}</td>
                         <td>{{ $sale->quantity }}</td>
                         <td>{{ number_format($sale->rate, 2) }}</td>
@@ -447,7 +455,7 @@
                     </tr>
                     @endforeach
                     <tr class="total-row">
-                        <td colspan="6" class="text-end fw-bold">Grand Total</td>
+                        <td colspan="7" class="text-end fw-bold">Grand Total</td>
                         <td id="total-amount">Rs {{ number_format($totalSales, 2) }}</td>
                     </tr>
                 </tbody>
@@ -511,17 +519,19 @@
     @endif
 
     <!-- Scripts -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="{{ asset('admin_assets/js/jquery.min.js') }}"></script>
+    <link href="{{ asset('admin_assets/css/select2.min.css') }}" rel="stylesheet" />
+    <script src="{{ asset('admin_assets/js/select2.min.js') }}"></script>
 
     <script>
         $(document).ready(function() {
             // Initialize Select2
-            $('#vehicle_number').select2({ 
-                placeholder: "Select Vehicle", 
-                allowClear: true 
-            });
+            if ($.fn.select2) {
+                $('#vehicle_number').select2({
+                    placeholder: "Select Vehicle",
+                    allowClear: true
+                });
+            }
             
             // Auto-submit when vehicle changes
             $('#vehicle_number').on('change', function() { 
@@ -558,69 +568,12 @@
             }
         });
 
-        function printAndSaveBill() {
-            saveCurrentBill();
+        function printBill() {
             const logo = document.getElementById('print-logo');
             const checkbox = document.getElementById('include_logo');
             if (logo) logo.style.display = checkbox.checked ? 'block' : 'none';
             window.print();
             setTimeout(() => { if (logo) logo.style.display = 'block'; }, 1000);
         }
-
-        function saveCurrentBill() {
-    const printableArea = document.getElementById('printable-tables');
-    if (!printableArea) return alert('No report data found to save!');
-
-    const vehicleElement = document.getElementById('vehicle-number');
-    const vehicle = vehicleElement ? vehicleElement.textContent.trim() : 'Unknown Vehicle';
-    const date = new Date().toLocaleDateString();
-    const billNumberElement = document.getElementById('billNumber');
-    const totalAmount = document.getElementById('total-amount')?.textContent.trim() || 'Rs 0.00';
-    
-    // Get date range for bill name
-    const fromDate = document.querySelector('#from_date')?.value || '';
-    const toDate = document.querySelector('#to_date')?.value || '';
-    let dateRangeText = '';
-    
-    if (fromDate && toDate) {
-        const from = new Date(fromDate).toLocaleDateString();
-        const to = new Date(toDate).toLocaleDateString();
-        dateRangeText = ` (${from} to ${to})`;
-    }
-
-    // Get existing bills to calculate next number
-    let savedBills = JSON.parse(localStorage.getItem('savedBills') || '[]');
-    
-    // Calculate next bill number for this vehicle
-    const vehicleBills = savedBills.filter(bill => bill.type === 'vehicle' && bill.vehicle === vehicle);
-    const nextBillNumber = vehicleBills.length + 1;
-    const billNumber = `V-${nextBillNumber}`;
-
-    const billData = {
-        id: 'vehicle_bill_' + Date.now(),
-        vehicle,
-        date,
-        billNumber,
-        totalAmount,
-        billName: `${vehicle} Report #${nextBillNumber}${dateRangeText}`,
-        content: printableArea.innerHTML,
-        type: 'vehicle',
-        timestamp: new Date().toLocaleString()
-    };
-
-    // Save the bill
-    savedBills.unshift(billData);
-    
-    // Keep only last 50 bills
-    savedBills = savedBills.slice(0, 50);
-    localStorage.setItem('savedBills', JSON.stringify(savedBills));
-    
-    // Update the displayed bill number
-    if (billNumberElement) {
-        billNumberElement.textContent = billNumber;
-    }
-    
-    alert(`Report saved successfully as ${billNumber}! You can view it later in "Saved Reports".`);
-}
     </script>
 </x-master>

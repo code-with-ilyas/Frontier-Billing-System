@@ -398,10 +398,10 @@
                                 <label class="form-label">
                                     <i class="fas fa-user me-2"></i>Customer Name
                                 </label>
-                                <select name="customer_name" id="customer_name" class="form-control filter-control searchable-select">
+                                <select name="customer_id" id="customer_id" class="form-control filter-control searchable-select">
                                     <option value="">All Customers</option>
                                     @foreach($customers as $customer)
-                                    <option value="{{ $customer->customer_name }}" {{ request('customer_name') == $customer->customer_name ? 'selected' : '' }}>
+                                    <option value="{{ $customer->id }}" {{ request('customer_id') == $customer->id ? 'selected' : '' }}>
                                         {{ $customer->customer_name }}
                                     </option>
                                     @endforeach
@@ -417,16 +417,11 @@
                                 </label>
                                 <select name="vehicle_number" id="vehicle_number" class="form-control filter-control searchable-select">
                                     <option value="">All Vehicles</option>
-                                    @if(request('customer_name'))
-                                    @php
-                                    $customerVehicles = \App\Models\Vehicle::where('customer_name', request('customer_name'))->get();
-                                    @endphp
-                                    @foreach($customerVehicles as $vehicle)
+                                    @foreach($vehicles as $vehicle)
                                     <option value="{{ $vehicle->vehicle_number }}" {{ request('vehicle_number') == $vehicle->vehicle_number ? 'selected' : '' }}>
                                         {{ $vehicle->vehicle_number }}
                                     </option>
                                     @endforeach
-                                    @endif
                                 </select>
                             </div>
                         </div>
@@ -480,7 +475,7 @@
                                         <a href="{{ route('sales.report') }}" class="btn-filter btn-reset">
                                             <i class="fas fa-redo me-2"></i>Reset All
                                         </a>
-                                        <button type="button" class="btn-filter btn-print" onclick="printAndSaveBill()">
+                                        <button type="button" class="btn-filter btn-print" onclick="printBill()">
                                             <i class="fas fa-print me-2"></i>Print Report
                                         </button>
                                     </div>
@@ -519,7 +514,7 @@
                 <div class="row mb-2">
                     <div class="col-md-6">
                         <strong>Customer:</strong>
-                        <span id="bill-customer">{{ request('customer_name') ?: 'All Customers' }}</span>
+                        <span id="bill-customer">{{ $customers->firstWhere('id', request('customer_id'))?->customer_name ?? request('customer_name', 'All Customers') }}</span>
                     </div>
                     <div class="col-md-6 text-end">
                         <strong>Vehicle Number:</strong>
@@ -545,7 +540,7 @@
 
                 <div class="row">
                     <div class="col-md-12 text-center">
-                        <strong>Bill No:</strong> <span id="billNumber">{{ $billNo ?? 1 }}</span>
+                        <strong>Bill No:</strong> <span id="billNumber">{{ $billNo }}</span>
                     </div>
                 </div>
             </div>
@@ -556,6 +551,7 @@
                 <thead>
                     <tr>
                         <th>S.NO</th>
+                        <th>Bill No</th>
                         <th>Product Name</th>
                         <th>Date</th>
                         <th>Vehicle Number</th>
@@ -568,16 +564,23 @@
                     @foreach($sales as $sale)
                     <tr>
                         <td>{{ $loop->iteration }}</td>
+                        <td>
+                            @if($sale->bill)
+                                <a href="{{ route('bills.show', $sale->bill) }}">{{ $sale->bill->bill_no }}</a>
+                            @else
+                                -
+                            @endif
+                        </td>
                         <td>{{ $sale->product->product_name ?? 'N/A' }}</td>
                         <td>{{ $sale->issue_date }}</td>
-                        <td>{{ $sale->vehicle_number ?? 'N/A' }}</td>
+                        <td>{{ $sale->display_vehicle_number ?? 'N/A' }}</td>
                         <td>{{ $sale->quantity }}</td>
                         <td>{{ number_format($sale->rate,2) }}</td>
                         <td>{{ number_format($sale->quantity * $sale->rate,2) }}</td>
                     </tr>
                     @endforeach
                     <tr class="total-row">
-                        <td colspan="6" style="text-align:right;">Grand Total</td>
+                        <td colspan="7" style="text-align:right;">Grand Total</td>
                         <td>Rs {{ number_format($totalSales,2) }}</td>
                     </tr>
                 </tbody>
@@ -622,7 +625,7 @@
                 </div>
             </div>
         </div>
-        @elseif(request()->hasAny(['customer_name', 'vehicle_number', 'from_date']))
+        @elseif(request()->hasAny(['customer_id', 'customer_name', 'vehicle_number', 'from_date', 'to_date']))
         <div class="container py-4">
             <div class="alert alert-warning text-center">No sales data found for selected filters.</div>
         </div>
@@ -634,25 +637,27 @@
     </div>
 
     <!-- Scripts -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="{{ asset('admin_assets/js/jquery.min.js') }}"></script>
+    <link href="{{ asset('admin_assets/css/select2.min.css') }}" rel="stylesheet" />
+    <script src="{{ asset('admin_assets/js/select2.min.js') }}"></script>
 
     <script>
         $(document).ready(function() {
             // Initialize select2
-            $('#customer_name').select2({
-                placeholder: "Select Customer",
-                allowClear: true
-            });
+            if ($.fn.select2) {
+                $('#customer_id').select2({
+                    placeholder: "Select Customer",
+                    allowClear: true
+                });
+            }
 
             // Function to load vehicles for a customer
-            function loadVehiclesForCustomer(customerName, selectedVehicle = '') {
+            function loadVehiclesForCustomer(customerId, selectedVehicle = '') {
                 $('#vehicle_number').html('<option value="">Loading...</option>');
 
-                if (customerName) {
+                if (customerId) {
                     $.ajax({
-                        url: '/get-vehicles/' + customerName,
+                        url: '/get-vehicles/' + customerId,
                         type: 'GET',
                         success: function(data) {
                             $('#vehicle_number').empty();
@@ -678,16 +683,16 @@
 
             // Function to load sales data automatically
             function loadSalesData() {
-                var customerName = $('#customer_name').val();
+                var customerId = $('#customer_id').val();
                 var vehicleNumber = $('#vehicle_number').val();
-                
+
                 // Only load data if customer is selected
-                if (customerName) {
+                if (customerId) {
                     $('#loadingSpinner').show();
                     
                     // Build URL with current filters
                     var url = new URL('{{ route('sales.report') }}', window.location.origin);
-                    if (customerName) url.searchParams.set('customer_name', customerName);
+                    if (customerId) url.searchParams.set('customer_id', customerId);
                     if (vehicleNumber) url.searchParams.set('vehicle_number', vehicleNumber);
                     
                     // Use AJAX to load data without page refresh
@@ -713,12 +718,12 @@
             }
 
             // When customer changes, fetch vehicle numbers and load data
-            $('#customer_name').on('change', function() {
-                var customerName = $(this).val();
-                loadVehiclesForCustomer(customerName);
-                
+            $('#customer_id').on('change', function() {
+                var customerId = $(this).val();
+                loadVehiclesForCustomer(customerId);
+
                 // Update bill customer name immediately
-                $('#bill-customer').text(customerName || 'All Customers');
+                $('#bill-customer').text($(this).find('option:selected').text().trim() || 'All Customers');
                 
                 // Load sales data after a short delay
                 setTimeout(loadSalesData, 500);
@@ -736,8 +741,8 @@
             });
 
             // Load vehicles when page loads if customer is already selected
-            @if(request('customer_name') && !empty(request('customer_name')))
-                var selectedCustomer = '{{ request('customer_name') }}';
+            @if(request('customer_id'))
+                var selectedCustomer = '{{ request('customer_id') }}';
                 var selectedVehicle = '{{ request('vehicle_number') }}';
                 if (selectedCustomer) {
                     loadVehiclesForCustomer(selectedCustomer, selectedVehicle);
@@ -760,8 +765,7 @@
             });
         });
 
-        function printAndSaveBill() {
-            saveCurrentBill();
+        function printBill() {
             var logoCheckbox = document.getElementById('include_logo');
             var logo = document.getElementById('print-logo');
             if (logo) logo.style.display = logoCheckbox.checked ? 'block' : 'none';
@@ -770,66 +774,5 @@
                 if (logo) logo.style.display = 'block';
             }, 1000);
         }
-
-      function saveCurrentBill() {
-    const printableArea = document.getElementById('printable-area');
-    if (!printableArea) {
-        alert('No bill data found to save!');
-        return;
-    }
-
-    let customer = $('#bill-customer').text();
-    let vehicle = $('#bill-vehicle').text();
-    let date = new Date().toLocaleDateString();
-    let totalAmountElement = document.querySelector('.total-row td:last-child');
-    let totalAmount = totalAmountElement ? totalAmountElement.textContent.trim() : 'Rs 0.00';
-
-   // Get existing bills
-let savedBills = JSON.parse(localStorage.getItem('savedBills') || '[]');
-
-// Filter only customer bills
-const customerBills = savedBills.filter(bill => bill.type === 'customer');
-
-// Calculate the next global bill number
-let maxNumber = 0;
-customerBills.forEach(bill => {
-    let num = parseInt(bill.billNumber.replace('C-', ''));
-    if (num > maxNumber) maxNumber = num;
-});
-
-const nextBillNumber = maxNumber + 1;
-const billNumber = `C-${nextBillNumber}`;
-
-    const billData = {
-        id: 'bill_' + Date.now(),
-        customer: customer,
-        vehicle: vehicle,
-        date: date,
-        billNumber: billNumber,
-        totalAmount: totalAmount,
-        billName: `${customer} Bill #${nextBillNumber}`,
-        content: printableArea.innerHTML,
-        type: 'customer',
-        timestamp: new Date().toLocaleString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-        })
-    };
-
-    // Save the bill
-    savedBills.unshift(billData);
-    localStorage.setItem('savedBills', JSON.stringify(savedBills));
-    
-    // Update the displayed bill number
-    const billNumberElement = document.getElementById('billNumber');
-    if (billNumberElement) {
-        billNumberElement.textContent = billNumber;
-    }
-    
-    alert(`Bill saved successfully as ${billNumber}!`);
-}
     </script>
 </x-master>

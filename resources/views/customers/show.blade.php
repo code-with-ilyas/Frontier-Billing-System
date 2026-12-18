@@ -33,6 +33,29 @@
                             <h6 class="fw-bold text-dark">Starting Date:</h6>
                             <p class="mb-0">{{ $customer->starting_date }}</p>
                         </div>
+
+                        <div class="mb-3">
+                            <h6 class="fw-bold text-dark">Vehicles:</h6>
+                            @forelse($customer->vehicles as $vehicle)
+                                <p class="mb-1">
+                                    <a href="{{ route('vehicles.show', $vehicle) }}">{{ $vehicle->vehicle_number }}</a>
+                                </p>
+                            @empty
+                                <p class="mb-0 text-muted">Is customer ki koi vehicle nahi — bill phir bhi ban sakta hai.</p>
+                            @endforelse
+                        </div>
+
+                        <div class="mb-3">
+                            <h6 class="fw-bold text-dark">Recent Bills:</h6>
+                            @forelse($customer->bills as $bill)
+                                <p class="mb-1">
+                                    <a href="{{ route('bills.show', $bill) }}">{{ $bill->bill_no }}</a>
+                                    — {{ $bill->bill_date }} — Rs {{ number_format($bill->total_amount, 2) }}
+                                </p>
+                            @empty
+                                <p class="mb-0 text-muted">Abhi tak koi bill nahi.</p>
+                            @endforelse
+                        </div>
                     </div>
                     <div class="card-footer bg-light text-end">
                         <a href="{{ route('customers.index') }}" class="btn btn-success text-black">

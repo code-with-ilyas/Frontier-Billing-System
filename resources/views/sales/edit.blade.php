@@ -1,12 +1,12 @@
 <x-master>
     <!-- Include Select2 CSS and JS -->
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <link href="{{ asset('admin_assets/css/select2.min.css') }}" rel="stylesheet" />
+    <script src="{{ asset('admin_assets/js/jquery.min.js') }}"></script>
+    <script src="{{ asset('admin_assets/js/select2.min.js') }}"></script>
 
     <!-- Include Flatpickr CSS and JS for date formatting -->
-    <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <link href="{{ asset('admin_assets/css/flatpickr.min.css') }}" rel="stylesheet">
+    <script src="{{ asset('admin_assets/js/flatpickr.min.js') }}"></script>
 
     <div class="container-fluid mt-3">
         <div class="row g-3 h-100">
@@ -22,6 +22,16 @@
                     <form id="saleForm" method="POST" action="{{ route('sales.update', $sale->id) }}">
                         @csrf
                         @method('PUT')
+
+                        @if($errors->any())
+                            <div class="alert alert-danger shadow-sm">
+                                <ul class="mb-0">
+                                    @foreach($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
 
                         <div class="mb-2 row">
                             <div class="col-md-6">
@@ -48,10 +58,10 @@
                         <div class="mb-2 row">
                             <div class="col-md-6">
                                 <label class="form-label">Customer Name</label>
-                                <select name="customer_name" id="customerSelect" class="form-control form-control-sm select2" required>
+                                <select name="customer_id" id="customerSelect" class="form-control form-control-sm select2" required>
                                     <option value="">Select Customer</option>
                                     @foreach($customers as $customer)
-                                    <option value="{{ $customer->customer_name }}" @if($sale->customer_name == $customer->customer_name) selected @endif>
+                                    <option value="{{ $customer->id }}" @if($sale->customer_id == $customer->id) selected @endif>
                                         {{ $customer->customer_name }}
                                     </option>
                                     @endforeach
@@ -59,11 +69,11 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Vehicle Number</label>
-<select name="vehicle_number" id="vehicleSelect" class="form-control form-control-sm select2">
+<select name="vehicle_id" id="vehicleSelect" class="form-control form-control-sm select2">
     <option value="">Select Vehicle</option>
     @foreach($vehicles as $vehicle)
-        <option value="{{ $vehicle->vehicle_number }}" 
-            @if(isset($sale) && $sale->vehicle_number == $vehicle->vehicle_number) selected @endif>
+        <option value="{{ $vehicle->id }}"
+            @if($sale->vehicle_id == $vehicle->id || (! $sale->vehicle_id && $sale->vehicle_number == $vehicle->vehicle_number)) selected @endif>
             {{ $vehicle->vehicle_number }}
         </option>
     @endforeach
@@ -134,8 +144,8 @@
                                     <tr data-index="0">
                                         <td>1</td>
                                         <td>{{ $sale->issue_date }}</td>
-                                        <td>{{ $sale->customer_name }}</td>
-                                        <td>{{ $sale->vehicle?->vehicle_number ?? '' }}</td>
+                                        <td>{{ $sale->display_customer_name }}</td>
+                                        <td>{{ $sale->display_vehicle_number ?? '' }}</td>
                                         <td>{{ $sale->head->head_name }}</td>
                                         <td>{{ $sale->product->product_name }}</td>
                                         <td>{{ $sale->quantity }}</td>
@@ -180,17 +190,21 @@
 <script>
 $(document).ready(function() {
     // === Initialize Flatpickr for date fields ===
-    flatpickr("#entryDate, #issueDate", {
-        dateFormat: "d/m/Y",
-        allowInput: true
-    });
+    if (window.flatpickr) {
+        flatpickr("#entryDate, #issueDate", {
+            dateFormat: "d/m/Y",
+            allowInput: true
+        });
+    }
 
     // === Initialize Select2 ===
-    $('.select2').select2({ placeholder: "-- Select --", allowClear: true });
+    if ($.fn.select2) {
+        $('.select2').select2({ placeholder: "-- Select --", allowClear: true });
+    }
 
     // === Live update sale table row ===
     function updateSaleRow() {
-        let customer = $('#customerSelect').val() || '';
+        let customer = $('#customerSelect option:selected').text() || '';
         let vehicle = $('#vehicleSelect option:selected').text() || '';
         let head = $('#headSelect option:selected').text() || '';
         let product = $('#productSelect option:selected').text() || '';
@@ -233,12 +247,12 @@ $(document).ready(function() {
 
     // === Load vehicles on customer change ===
     $('#customerSelect').on('change', function() {
-        let customerName = $(this).val();
+        let customerId = $(this).val();
         let vehicleSelect = $('#vehicleSelect');
         vehicleSelect.html('<option value="">Select Vehicle</option>');
-        if (customerName) {
+        if (customerId) {
             $.ajax({
-                url: '/get-vehicles/' + customerName,
+                url: '/get-vehicles/' + customerId,
                 type: 'GET',
                 success: function(vehicles) {
                     vehicles.forEach(v => vehicleSelect.append(`<option value="${v.id}">${v.vehicle_number}</option>`));
