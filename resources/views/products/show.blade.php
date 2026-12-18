@@ -90,7 +90,7 @@
                                 <td>{{ number_format($sale->quantity * $sale->rate, 2) }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="text-center text-muted">Is product ki abhi koi sale nahi.</td></tr>
+                            <tr><td colspan="6" class="text-center text-muted">No sales for this product yet.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

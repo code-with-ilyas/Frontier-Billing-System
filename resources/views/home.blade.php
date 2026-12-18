@@ -56,10 +56,10 @@
                             <div class="hm-main">
                                 <div class="hm-title">Dashboard</div>
                                 <div class="hm-stats">
-                                    <div class="hm-stat"><b>Rs 84,200</b><span>Aaj ki Sale</span></div>
-                                    <div class="hm-stat"><b>36</b><span>Aaj ke Bills</span></div>
-                                    <div class="hm-stat"><b>Rs 12,450</b><span>Baqaya</span></div>
-                                    <div class="hm-stat"><b>128</b><span>Kul Customers</span></div>
+                                    <div class="hm-stat"><b>Rs 84,200</b><span>Today's Sales</span></div>
+                                    <div class="hm-stat"><b>36</b><span>Today's Bills</span></div>
+                                    <div class="hm-stat"><b>Rs 12,450</b><span>Outstanding</span></div>
+                                    <div class="hm-stat"><b>128</b><span>Total Customers</span></div>
                                 </div>
                                 <div class="hm-chart">
                                     <h6>Last 7 Days Sale</h6>
@@ -94,19 +94,19 @@
                 <div class="col-6 col-lg-3">
                     <div class="ss-item">
                         <span class="ss-ico"><i class="fas fa-truck"></i></span>
-                        <div><div class="ss-num">Vehicle-wise Billing</div><div class="ss-label">Har gaari ka alag hisab</div></div>
+                        <div><div class="ss-num">Vehicle-wise Billing</div><div class="ss-label">A separate account for every vehicle</div></div>
                     </div>
                 </div>
                 <div class="col-6 col-lg-3">
                     <div class="ss-item">
                         <span class="ss-ico"><i class="fas fa-bolt"></i></span>
-                        <div><div class="ss-num">Instant Print</div><div class="ss-label">Seconds mein professional bill</div></div>
+                        <div><div class="ss-num">Instant Print</div><div class="ss-label">A professional bill in seconds</div></div>
                     </div>
                 </div>
                 <div class="col-6 col-lg-3">
                     <div class="ss-item">
                         <span class="ss-ico"><i class="fas fa-clock-rotate-left"></i></span>
-                        <div><div class="ss-num">Saved Bill History</div><div class="ss-label">Kabhi bhi reprint, wahi number</div></div>
+                        <div><div class="ss-num">Saved Bill History</div><div class="ss-label">Reprint anytime, same number</div></div>
                     </div>
                 </div>
             </div>

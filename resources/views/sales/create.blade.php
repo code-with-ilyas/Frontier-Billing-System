@@ -184,7 +184,7 @@
                             <div class="form-group">
                                 <label class="form-label">Vehicle Number</label>
                                 <select name="vehicle_number" id="vehicleSelect" class="form-control form-control-sm select2">
-                                    <option value="">Pehle customer select karein</option>
+                                    <option value="">Select a customer first</option>
                                 </select>
                             </div>
                         </div>
@@ -336,7 +336,7 @@
                                         vehicleSelect.append(`<option value="${escapeHtml(vehicle.vehicle_number)}" data-id="${vehicle.id}">${escapeHtml(vehicle.vehicle_number)}</option>`);
                                     });
                                 } else {
-                                    vehicleSelect.append('<option value="" disabled>Is customer ki koi vehicle nahi</option>');
+                                    vehicleSelect.append('<option value="" disabled>This customer has no vehicle</option>');
                                 }
                             },
                             error: function() {

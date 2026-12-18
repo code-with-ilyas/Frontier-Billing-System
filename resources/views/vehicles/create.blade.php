@@ -73,7 +73,7 @@
                         @endforeach
                     </select>
                     @if($customers->isEmpty())
-                        <small class="text-danger fw-bold">Pehle Customers module se customer add karein.</small>
+                        <small class="text-danger fw-bold">Please add a customer from the Customers module first.</small>
                     @endif
                     @error('customer_id') <small class="text-danger">{{ $message }}</small> @enderror
                 </div>

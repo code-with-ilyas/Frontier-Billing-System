@@ -148,14 +148,14 @@ class SaleController extends Controller
             $customer = $this->resolveCustomer($item);
 
             if (! $customer) {
-                $errors["sale_items.{$index}.customer_id"] = 'Customer select karein.';
+                $errors["sale_items.{$index}.customer_id"] = 'Please select a customer.';
                 continue;
             }
 
             $product = Product::find($item['product_id']);
 
             if ($product && (int) $product->head_id !== (int) $item['head_id']) {
-                $errors["sale_items.{$index}.product_id"] = 'Selected product is head se belong nahi karta.';
+                $errors["sale_items.{$index}.product_id"] = 'The selected product does not belong to this head.';
             }
 
             [$vehicle, $vehicleNumber] = $this->resolveVehicle($item, $customer, $errors, "sale_items.{$index}");
@@ -174,15 +174,15 @@ class SaleController extends Controller
 
         if ($prepared !== []) {
             if (collect($prepared)->pluck('customer.id')->unique()->count() > 1) {
-                $errors['sale_items'] = 'Ek bill mein sirf ek customer ho sakta hai.';
+                $errors['sale_items'] = 'Only one customer is allowed per bill.';
             }
 
             if (collect($prepared)->map(fn ($row) => $row['vehicle']?->id ?? $this->normalize($row['vehicle_number']))->unique()->count() > 1) {
-                $errors['sale_items'] = 'Ek bill mein sirf ek vehicle ho sakti hai.';
+                $errors['sale_items'] = 'Only one vehicle is allowed per bill.';
             }
 
             if (collect($prepared)->pluck('issue_date')->unique()->count() > 1) {
-                $errors['sale_items'] = 'Ek bill mein sirf ek issue date ho sakti hai.';
+                $errors['sale_items'] = 'Only one issue date is allowed per bill.';
             }
         }
 
@@ -200,13 +200,13 @@ class SaleController extends Controller
 
             if ($existingBill) {
                 return redirect()->route('bills.show', $existingBill)
-                    ->with('success', "Ye bill pehle save ho chuka hai: {$existingBill->bill_no}");
+                    ->with('success', "This bill was already saved: {$existingBill->bill_no}");
             }
         }
 
         if (! in_array($token, session('sale_form_tokens', []), true)) {
             throw ValidationException::withMessages([
-                'form_token' => 'Form purana ho gaya hai. Page refresh karke dobara try karein.',
+                'form_token' => 'This form has expired. Please refresh the page and try again.',
             ]);
         }
 
@@ -257,7 +257,7 @@ class SaleController extends Controller
         ]);
 
         return redirect()->route('bills.show', $bill)
-            ->with('success', "Bill {$bill->bill_no} save ho gaya.");
+            ->with('success', "Bill {$bill->bill_no} saved successfully.");
     }
 
     public function edit($id)
@@ -300,13 +300,13 @@ class SaleController extends Controller
         $customer = $this->resolveCustomer($validated);
 
         if (! $customer) {
-            $errors['customer_id'] = 'Customer select karein.';
+            $errors['customer_id'] = 'Please select a customer.';
         }
 
         $product = Product::find($validated['product_id']);
 
         if ($product && (int) $product->head_id !== (int) $validated['head_id']) {
-            $errors['product_id'] = 'Selected product is head se belong nahi karta.';
+            $errors['product_id'] = 'The selected product does not belong to this head.';
         }
 
         [$vehicle, $vehicleNumber] = $customer
@@ -569,7 +569,7 @@ class SaleController extends Controller
 
         if ($request->filled('from_date') && $request->filled('to_date') && $request->to_date < $request->from_date) {
             throw ValidationException::withMessages([
-                'to_date' => 'To date, from date se pehle nahi ho sakti.',
+                'to_date' => 'The to date cannot be earlier than the from date.',
             ]);
         }
     }
@@ -618,7 +618,7 @@ class SaleController extends Controller
 
             if (! $belongsToCustomer) {
                 $key = $keyPrefix === '' ? 'vehicle_id' : "{$keyPrefix}.vehicle_id";
-                $errors[$key] = 'Selected vehicle is customer ki nahi hai.';
+                $errors[$key] = 'The selected vehicle does not belong to this customer.';
             }
 
             return [$vehicle, $vehicle->vehicle_number];

@@ -115,7 +115,7 @@ class ProductController extends Controller
 
         if ($product->sales()->exists()) {
             return redirect()->route('products.index')
-                ->with('error', 'Is product ki sales maujood hain, is liye ye delete nahi ho sakta. Purane bills mehfooz rahenge.');
+                ->with('error', 'This product has sales and cannot be deleted. Old bills will remain safe.');
         }
 
         $product->delete();

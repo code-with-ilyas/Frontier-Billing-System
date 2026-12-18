@@ -1,8 +1,8 @@
 <x-master>
     <div class="dash-header">
         <div>
-            <h2>Assalam-o-Alaikum, {{ auth()->user()->name ?? 'Admin' }}</h2>
-            <p>Aaj ka billing khulasa hazir hai — sales, bills aur top customers ek nazar mein.</p>
+            <h2>Welcome back, {{ auth()->user()->name ?? 'Admin' }}</h2>
+            <p>Here is today's billing overview — sales, bills and top customers at a glance.</p>
         </div>
         <span class="dash-date"><i class="fas fa-calendar-day"></i> {{ now()->format('l, d F Y') }}</span>
     </div>
@@ -16,32 +16,32 @@
             <div class="stat-card">
                 <div class="stat-ico"><i class="fas fa-money-bill-wave"></i></div>
                 <div class="stat-value">Rs {{ number_format($todaySaleTotal, 2) }}</div>
-                <div class="stat-label">Aaj ki Sale</div>
-                <div class="stat-sub">{{ now()->format('d M Y') }} ki kul sale</div>
+                <div class="stat-label">Today's Sales</div>
+                <div class="stat-sub">Total sales on {{ now()->format('d M Y') }}</div>
             </div>
         </div>
         <div class="col-sm-6 col-xl-3">
             <div class="stat-card">
                 <div class="stat-ico"><i class="fas fa-receipt"></i></div>
                 <div class="stat-value">{{ $todayBillsCount }}</div>
-                <div class="stat-label">Aaj ke Bills</div>
-                <div class="stat-sub">Aaj generate honay walay bills</div>
+                <div class="stat-label">Today's Bills</div>
+                <div class="stat-sub">Bills generated today</div>
             </div>
         </div>
         <div class="col-sm-6 col-xl-3">
             <div class="stat-card">
                 <div class="stat-ico"><i class="fas fa-users"></i></div>
                 <div class="stat-value">{{ $customersCount }}</div>
-                <div class="stat-label">Kul Customers</div>
-                <div class="stat-sub">System mein registered customers</div>
+                <div class="stat-label">Total Customers</div>
+                <div class="stat-sub">Customers registered in the system</div>
             </div>
         </div>
         <div class="col-sm-6 col-xl-3">
             <div class="stat-card">
                 <div class="stat-ico"><i class="fas fa-chart-line"></i></div>
                 <div class="stat-value">Rs {{ number_format($monthSaleTotal, 2) }}</div>
-                <div class="stat-label">Is Mahine ki Sale</div>
-                <div class="stat-sub">{{ now()->format('F Y') }} ki kul sale</div>
+                <div class="stat-label">This Month's Sales</div>
+                <div class="stat-sub">Total sales in {{ now()->format('F Y') }}</div>
             </div>
         </div>
     </div>
@@ -52,7 +52,7 @@
                 <div class="card-header">
                     <div>
                         <h5><i class="fas fa-clock-rotate-left me-2"></i>Recent Bills</h5>
-                        <span class="dh-sub">Sab se naye generate honay walay bills</span>
+                        <span class="dh-sub">The most recently generated bills</span>
                     </div>
                     <a href="{{ route('saved.bills') }}" class="btn btn-light btn-sm fw-bold">All Saved Bills</a>
                 </div>
@@ -83,7 +83,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="6" class="text-center text-muted fw-bold py-4">Abhi tak koi bill nahi bana.</td>
+                                        <td colspan="6" class="text-center text-muted fw-bold py-4">No bills have been generated yet.</td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -98,7 +98,7 @@
                 <div class="card-header">
                     <div>
                         <h5><i class="fas fa-chart-column me-2"></i>Last 7 Days Sale</h5>
-                        <span class="dh-sub">Rozana billed amount — kul Rs {{ number_format($chartTotal, 2) }}</span>
+                        <span class="dh-sub">Daily billed amount — total Rs {{ number_format($chartTotal, 2) }}</span>
                     </div>
                 </div>
                 <div class="card-body">
@@ -114,14 +114,14 @@
                             </div>
                             <div class="chart-labels">
                                 @foreach($chartDays as $day)
-                                    <span class="{{ $day['isToday'] ? 'today' : '' }}">{{ $day['isToday'] ? 'Aaj' : $day['label'] }}</span>
+                                    <span class="{{ $day['isToday'] ? 'today' : '' }}">{{ $day['isToday'] ? 'Today' : $day['label'] }}</span>
                                 @endforeach
                             </div>
                         </div>
                     @else
                         <div class="chart-empty">
                             <i class="fas fa-chart-column fa-2x mb-2 d-block" style="color:#fda4af"></i>
-                            Pichle 7 din mein koi bill nahi bana — pehla bill bante hi chart yahan nazar ayega.
+                            No bills were generated in the last 7 days — the chart will appear here as soon as the first bill is created.
                         </div>
                     @endif
                 </div>
@@ -131,7 +131,7 @@
                 <div class="card-header">
                     <div>
                         <h5><i class="fas fa-crown me-2"></i>Top Customers</h5>
-                        <span class="dh-sub">{{ now()->format('F Y') }} ke sab se baray customers</span>
+                        <span class="dh-sub">Top customers of {{ now()->format('F Y') }}</span>
                     </div>
                 </div>
                 <div class="card-body">
@@ -154,7 +154,7 @@
                     @else
                         <div class="chart-empty py-3">
                             <i class="fas fa-users fa-2x mb-2 d-block" style="color:#fda4af"></i>
-                            Is mahine abhi koi bill nahi bana.
+                            No bills have been generated this month yet.
                         </div>
                     @endif
                 </div>

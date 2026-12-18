@@ -65,8 +65,8 @@
             </div>
 
             <p class="text-muted">
-                Bills server par save hote hain — browser data saaf hone se bills gayab nahi hote,
-                aur har bill ka number reprint par bhi wahi rehta hai.
+                Bills are saved on the server — they are never lost when browser data is cleared,
+                and every bill keeps the same number on reprint.
             </p>
 
             @if(session('success'))
@@ -149,7 +149,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center text-muted fw-bold">Koi bill nahi mila.</td>
+                                <td colspan="7" class="text-center text-muted fw-bold">No bills found.</td>
                             </tr>
                         @endforelse
                     </tbody>

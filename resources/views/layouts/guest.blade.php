@@ -30,8 +30,8 @@
                     <h2>Billing Software</h2>
                     <div class="ab-tag">Smart Billing Solutions</div>
                     <p class="ab-text">
-                        Daily sale entries se monthly bills tak — customers, vehicles aur reports
-                        ka mukammal hisab, ek hi professional system mein.
+                        From daily sale entries to monthly bills — complete records for customers, vehicles
+                        and reports in one professional system.
                     </p>
                     <ul class="ab-ticks">
                         <li><i class="fas fa-check"></i> Monthly customer &amp; vehicle bills</li>
