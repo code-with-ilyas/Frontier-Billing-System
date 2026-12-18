@@ -1,4 +1,7 @@
 <x-master>
+    @php
+        $company = \App\Models\CompanySetting::current();
+    @endphp
     <style>
         body {
             background-color: #f8f9fa;
@@ -93,9 +96,9 @@
                     <a href="{{ route('payments.create', ['customer_id' => $bill->customer_id]) }}" class="btn btn-success">Receive Payment</a>
                 @endif
                 <a href="{{ route('sales.create') }}" class="btn btn-outline-primary">Add Sale</a>
-                <button type="button" class="btn btn-primary" onclick="window.print()">
+                <a href="{{ route('bills.show', [$bill, 'print' => 1]) }}" target="_blank" rel="noopener" class="btn btn-primary">
                     <i class="fas fa-print me-1"></i> Print
-                </button>
+                </a>
             </div>
         </div>
 
@@ -108,7 +111,8 @@
         <div class="bill-container">
             <div class="company-header d-flex justify-content-between align-items-center">
                 <div>
-                    <h1 style="font-family: 'Orbitron', sans-serif; font-weight:900;">FRONTIER TRADERS</h1>
+                    <h1 style="font-family: 'Orbitron', sans-serif; font-weight:900;">{{ $company->business_name }}</h1>
+                    @include('partials.print-company-contact')
                 </div>
                 <div class="text-end">
                     <img id="print-logo" src="{{ asset('admin_assets/img/pso.png') }}" alt="PSO Logo" style="height:60px;">
@@ -206,12 +210,9 @@
                     <p><strong>Authorized Signature</strong> ....................................</p>
                 </div>
             </div>
+            @include('partials.print-company-footer')
         </div>
     </div>
 
-    @if(request('print'))
-        <script>
-            window.addEventListener('load', function () { window.print(); });
-        </script>
-    @endif
+    @include('partials.print-autoclose', ['autoPrint' => request()->boolean('print')])
 </x-master>

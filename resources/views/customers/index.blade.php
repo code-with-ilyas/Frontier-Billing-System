@@ -62,6 +62,7 @@
                                     <a href="{{ route('customers.khata', $customer->id) }}" class="btn btn-primary btn-sm">Ledger</a>
                                     <a href="{{ route('payments.create', ['customer_id' => $customer->id]) }}" class="btn btn-success btn-sm">Payment</a>
                                     <a href="{{ route('customers.show', $customer->id) }}" class="btn btn-info btn-sm">Show</a>
+                                    @if(auth()->user()->isAdmin())
                                     <a href="{{ route('customers.edit', $customer->id) }}" class="btn btn-warning btn-sm">Edit</a>
                                     <form action="{{ route('customers.destroy', $customer->id) }}" method="POST" class="d-inline">
                                         @csrf @method('DELETE')
@@ -70,6 +71,7 @@
                                             Delete
                                         </button>
                                     </form>
+                                    @endif
                                 </td>
                             </tr>
                             @empty
@@ -99,6 +101,7 @@
     <!-- ✅ Live Search Script -->
     <script>
         document.addEventListener("DOMContentLoaded", function () {
+            const IS_ADMIN = @json(auth()->user()->isAdmin());
             const searchInput = document.getElementById("searchInput");
             const tableBody = document.getElementById("customersTableBody");
             const paginationContainer = document.getElementById("paginationContainer");
@@ -140,7 +143,7 @@
                                             <a href="/customers/${customer.id}/khata" class="btn btn-primary btn-sm">Ledger</a>
                                             <a href="/payments/create?customer_id=${customer.id}" class="btn btn-success btn-sm">Payment</a>
                                             <a href="/customers/${customer.id}" class="btn btn-info btn-sm">Show</a>
-                                            <a href="/customers/${customer.id}/edit" class="btn btn-warning btn-sm">Edit</a>
+                                            ${IS_ADMIN ? `<a href="/customers/${customer.id}/edit" class="btn btn-warning btn-sm">Edit</a>
                                             <form action="/customers/${customer.id}" method="POST" class="d-inline">
                                                 <input type="hidden" name="_token" value="${csrfToken}">
                                                 <input type="hidden" name="_method" value="DELETE">
@@ -148,7 +151,7 @@
                                                     onclick="return confirm('Are you sure to delete this customer?')">
                                                     Delete
                                                 </button>
-                                            </form>
+                                            </form>` : ''}
                                         </td>
                                     </tr>
                                 `;

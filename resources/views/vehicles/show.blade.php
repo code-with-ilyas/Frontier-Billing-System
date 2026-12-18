@@ -39,7 +39,9 @@
                 <h4 class="fw-bold text-dark mb-0">🚗 Vehicle Details</h4>
                 <div class="d-flex gap-2">
                     <a href="{{ route('vehicles.index') }}" class="btn btn-outline-secondary">Back to List</a>
+                    @if(auth()->user()->isAdmin())
                     <a href="{{ route('vehicles.edit', $vehicle->id) }}" class="btn btn-gold">Edit</a>
+                    @endif
                 </div>
             </div>
 

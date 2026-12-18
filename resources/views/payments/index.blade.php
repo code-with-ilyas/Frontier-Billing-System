@@ -31,7 +31,7 @@
             </div>
         </div>
 
-        <form method="GET" action="{{ route('payments.index') }}" class="card border-0 shadow-sm rounded-3 mb-3">
+        <form method="GET" action="{{ route('payments.index') }}" class="card border-0 shadow-sm rounded-3 mb-3" data-live-filter data-live-target="#paymentsResults">
             <div class="card-body py-2">
                 <div class="row g-2 align-items-end">
                     <div class="col-md-4">
@@ -47,7 +47,6 @@
                         <input type="date" name="to_date" value="{{ request('to_date') }}" class="form-control form-control-sm">
                     </div>
                     <div class="col-auto">
-                        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
                         @if(request()->hasAny(['search', 'from_date', 'to_date']))
                             <a href="{{ route('payments.index') }}" class="btn btn-outline-secondary btn-sm">Clear</a>
                         @endif
@@ -56,6 +55,7 @@
             </div>
         </form>
 
+        <div id="paymentsResults">
         <div class="card dash-card border-0 shadow-sm">
             <div class="card-header"><h5>Payments List</h5></div>
             <div class="card-body p-0">
@@ -93,6 +93,7 @@
                                     <td>{{ $payment->note ?? '—' }}</td>
                                     <td class="text-center text-nowrap">
                                         <a href="{{ route('payments.show', $payment) }}" class="btn btn-outline-secondary btn-sm" title="Receipt"><i class="fas fa-receipt"></i></a>
+                                        @if(auth()->user()->isAdmin())
                                         <a href="{{ route('payments.edit', $payment) }}" class="btn btn-warning btn-sm" title="Edit"><i class="fas fa-pen"></i></a>
                                         <form action="{{ route('payments.destroy', $payment) }}" method="POST" class="d-inline">
                                             @csrf @method('DELETE')
@@ -101,6 +102,7 @@
                                                 <i class="fas fa-trash"></i>
                                             </button>
                                         </form>
+                                        @endif
                                     </td>
                                 </tr>
                             @empty
@@ -116,6 +118,7 @@
 
         <div class="mt-3">
             {{ $payments->links('pagination::bootstrap-5') }}
+        </div>
         </div>
     </div>
 </x-master>

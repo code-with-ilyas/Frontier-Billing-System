@@ -138,6 +138,7 @@
                                     <a href="{{ route('vehicles.show', $vehicle) }}" class="btn btn-sm btn-info me-1">
                                         <i class="fas fa-eye"></i> View
                                     </a>
+                                    @if(auth()->user()->isAdmin())
                                     <a href="{{ route('vehicles.edit', $vehicle) }}" class="btn btn-sm btn-edit me-1">
                                         <i class="fas fa-edit"></i> Edit
                                     </a>
@@ -148,6 +149,7 @@
                                             <i class="fas fa-trash"></i> Delete
                                         </button>
                                     </form>
+                                    @endif
                                 </td>
                             </tr>
                         @empty

@@ -22,6 +22,11 @@ class User extends Authenticatable
         'email',
         'password',
         'avatar',
+        'role',
+    ];
+
+    protected $attributes = [
+        'role' => 'admin',
     ];
 
     /**
@@ -69,5 +74,21 @@ class User extends Authenticatable
             ->implode('');
 
         return $initials !== '' ? $initials : 'A';
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isOperator(): bool
+    {
+        return $this->role === 'operator';
+    }
+
+    /** Human-readable role label for the UI. */
+    public function roleLabel(): string
+    {
+        return $this->isAdmin() ? 'Administrator' : 'Operator';
     }
 }

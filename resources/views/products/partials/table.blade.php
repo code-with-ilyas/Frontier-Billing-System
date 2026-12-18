@@ -10,6 +10,7 @@
             <a href="{{ route('products.show', $product->id) }}" class="btn btn-sm btn-info">
                 <i class="fas fa-eye"></i> View
             </a>
+            @if(auth()->user()->isAdmin())
             <a href="{{ route('products.edit', $product->id) }}" class="btn btn-sm btn-edit">
                 <i class="fas fa-edit"></i> Edit
             </a>
@@ -21,6 +22,7 @@
                     <i class="fas fa-trash"></i> Delete
                 </button>
             </form>
+            @endif
         </td>
     </tr>
 @empty

@@ -112,9 +112,11 @@
         <div class="card-custom">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h4 class="fw-bold text-dark mb-0"><i class="fas fa-boxes-stacked me-2" style="color:#be123c"></i>Products List</h4>
+                @if(auth()->user()->isAdmin())
                 <a href="{{ route('products.create') }}" class="btn btn-gold px-3">
                     <i class="fas fa-plus-circle me-1"></i> Add Product
                 </a>
+                @endif
             </div>
 
             <!-- Search + Filter (server-side) -->
@@ -128,7 +130,6 @@
                     <option value="units" @selected(request('filter') === 'units')>Units</option>
                     <option value="price" @selected(request('filter') === 'price')>Price</option>
                 </select>
-                <button type="submit" class="btn btn-gold">Search</button>
                 <a href="{{ route('products.index') }}" class="btn btn-outline-secondary">Reset</a>
             </form>
 
@@ -194,9 +195,24 @@
 
         searchInput.addEventListener('keyup', function () {
             clearTimeout(timer);
-            timer = setTimeout(runSearch, 350);
+            timer = setTimeout(runSearch, 300);
         });
         filterSelect.addEventListener('change', runSearch);
+        document.getElementById('productSearchForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            runSearch();
+        });
+        paginationContainer.addEventListener('click', function (e) {
+            const link = e.target.closest('.pagination a');
+            if (!link) return;
+            e.preventDefault();
+            fetch(link.href, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(response => response.json())
+                .then(data => {
+                    tableBody.innerHTML = data.table;
+                    paginationContainer.innerHTML = data.pagination;
+                });
+        });
     </script>
 
     <style>

@@ -17,6 +17,7 @@
                 <td>{{ number_format($product->price, 2) }}</td>
                 @if($index === 0)
                     <td rowspan="{{ $productCount }}">
+                        @if(auth()->user()->isAdmin())
                         <a href="{{ route('heads.edit', $head->id) }}" class="btn btn-sm btn-gold">
                             <i class="fas fa-edit"></i> Edit
                         </a>
@@ -27,6 +28,7 @@
                                 <i class="fas fa-trash"></i> Delete
                             </button>
                         </form>
+                        @endif
                     </td>
                 @endif
             </tr>
@@ -37,7 +39,8 @@
             <td>{{ $head->head_name }}</td>
             <td colspan="4" class="text-muted">No Products</td>
             <td>
-                <a href="{{ route('heads.edit', $head->id) }}" class="btn btn-sm btn-gold">
+                @if(auth()->user()->isAdmin())
+                        <a href="{{ route('heads.edit', $head->id) }}" class="btn btn-sm btn-gold">
                     <i class="fas fa-edit"></i> Edit
                 </a>
                 <form action="{{ route('heads.destroy', $head->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this head?')">
@@ -47,6 +50,7 @@
                         <i class="fas fa-trash"></i> Delete
                     </button>
                 </form>
+                        @endif
             </td>
         </tr>
     @endif

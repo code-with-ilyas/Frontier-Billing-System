@@ -63,8 +63,8 @@
                         'label' => 'Products', 'icon' => 'fa-boxes-stacked',
                         'items' => [
                             ['label' => 'All Products', 'route' => 'products.index', 'active' => ['products.index', 'products.edit', 'products.show']],
-                            ['label' => 'Add Product', 'route' => 'products.create', 'active' => ['products.create']],
-                            ['label' => 'Heads', 'route' => 'heads.create', 'active' => ['heads.create']],
+                            ['label' => 'Add Product', 'route' => 'products.create', 'active' => ['products.create'], 'admin' => true],
+                            ['label' => 'Heads', 'route' => 'heads.create', 'active' => ['heads.create'], 'admin' => true],
                         ],
                     ],
                     [
@@ -98,13 +98,6 @@
                             ['label' => 'Heads Report', 'route' => 'heads.report', 'active' => ['heads.report', 'heads.edit']],
                         ],
                     ],
-                    [
-                        'label' => 'Account', 'icon' => 'fa-user-gear',
-                        'items' => [
-                            ['label' => 'Profile', 'route' => 'profile.edit', 'active' => ['profile.*']],
-                            ['label' => 'Logout', 'route' => null, 'active' => []],
-                        ],
-                    ],
                 ];
             @endphp
             <nav class="theme-nav">
@@ -125,6 +118,9 @@
                     <div class="collapse {{ $groupOpen ? 'show' : '' }}" id="{{ $groupId }}">
                         <div class="nav-sub">
                             @foreach($group['items'] as $item)
+                                @if(! empty($item['admin']) && ! auth()->user()->isAdmin())
+                                    @continue
+                                @endif
                                 @if($item['route'])
                                     <a href="{{ route($item['route']) }}" class="{{ ! empty($item['active']) && request()->routeIs($item['active']) ? 'active' : '' }}">
                                         <span class="nav-dot"></span><span class="nav-label">{{ $item['label'] }}</span>
@@ -183,6 +179,10 @@
                     'customers.khata' => ['Payments & Ledger', 'Customer ledger'],
                     'customers.khata.print' => ['Payments & Ledger', 'Ledger print'],
                     'profile.edit' => ['Account', 'Profile settings'],
+                    'users.index' => ['Administration', 'Manage user accounts & roles'],
+                    'users.create' => ['Administration', 'Add a new user'],
+                    'users.edit' => ['Administration', 'Edit user'],
+                    'settings.edit' => ['Administration', 'Company details shown on prints'],
                 ];
                 [$pageTitle, $pageSub] = $pageTitles[request()->route()?->getName() ?? ''] ?? ['Billing Software', 'Smart Billing Solutions'];
                 $userName = auth()->user()->name ?? 'Admin';
@@ -207,7 +207,7 @@
                             @endif
                             <span class="d-none d-sm-block">
                                 <span class="user-name d-block">{{ $userName }}</span>
-                                <span class="user-role d-block">Administrator</span>
+                                <span class="user-role d-block">{{ auth()->user()->roleLabel() }}</span>
                             </span>
                             <i class="fas fa-chevron-down"></i>
                         </button>
@@ -228,6 +228,11 @@
                                 </div>
                             </li>
                             <li>
+                                <a class="dropdown-item" href="{{ url('/') }}">
+                                    <i class="fas fa-house"></i> Home
+                                </a>
+                            </li>
+                            <li>
                                 <a class="dropdown-item" href="{{ route('dashboard') }}">
                                     <i class="fas fa-gauge-high"></i> Dashboard
                                 </a>
@@ -237,6 +242,18 @@
                                     <i class="fas fa-user-gear"></i> Profile
                                 </a>
                             </li>
+                            @if(auth()->user()->isAdmin())
+                                <li>
+                                    <a class="dropdown-item" href="{{ route('settings.edit') }}">
+                                        <i class="fas fa-building"></i> Company Settings
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="{{ route('users.index') }}">
+                                        <i class="fas fa-users-gear"></i> Manage Users
+                                    </a>
+                                </li>
+                            @endif
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <form method="POST" action="{{ route('logout') }}" class="m-0">
@@ -274,6 +291,9 @@
 
     <!-- Template Javascript -->
     <script src="{{ asset('admin_assets/js/main.js') }}"></script>
+
+    <!-- Live filters (no Filter/Apply buttons) -->
+    <script src="{{ asset('js/live-filter.js') }}"></script>
 
     <script>
         document.getElementById('sidebarToggle')?.addEventListener('click', function () {

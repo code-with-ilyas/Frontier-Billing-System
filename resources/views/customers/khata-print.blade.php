@@ -31,13 +31,17 @@
     </style>
 </head>
 <body>
+    @php
+        $company = \App\Models\CompanySetting::current();
+    @endphp
     <div class="toolbar">
         <button type="button" onclick="window.print()">Print Ledger</button>
     </div>
 
     <div class="sheet">
         <div class="company-header">
-            <h1>FRONTIER TRADERS</h1>
+            <h1>{{ $company->business_name }}</h1>
+            @include('partials.print-company-contact')
             <div class="sub">BILLING SOFTWARE — CUSTOMER LEDGER</div>
         </div>
 
@@ -114,10 +118,12 @@
             <p><strong>Customer Signature</strong> ....................................</p>
             <p><strong>Authorized Signature</strong> ....................................</p>
         </div>
+        @include('partials.print-company-footer')
     </div>
 
     <script>
-        window.addEventListener('load', function () { window.print(); });
+        /* auto-print + auto-close handled by partial below */
     </script>
+    @include('partials.print-autoclose', ['autoPrint' => true])
 </body>
 </html>

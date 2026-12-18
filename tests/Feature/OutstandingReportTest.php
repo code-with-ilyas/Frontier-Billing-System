@@ -161,7 +161,7 @@ test('whatsapp reminder url carries the normalized number and the amount', funct
     expect($url)->toStartWith('https://wa.me/923001234567?text=')
         ->and(urldecode($url))->toContain('Muhammad Ramzan')
         ->and(urldecode($url))->toContain('Rs 84,500')
-        ->and(urldecode($url))->toContain('Frontier Traders');
+        ->and(urldecode($url))->toContain(\App\Models\CompanySetting::current()->business_name);
 
     // No link when nothing is owed or no usable number exists.
     expect($customer->whatsappReminderUrl(0))->toBeNull()
