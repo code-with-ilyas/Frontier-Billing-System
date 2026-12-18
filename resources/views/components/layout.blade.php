@@ -61,13 +61,51 @@
     {{ $slot }}
 
     <!-- Footer -->
-    <footer class="home-footer">
-        <div class="container px-4 px-lg-5 d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
-            <div class="d-flex align-items-center gap-2">
-                <x-brand-logo variant="full" />
-                <span><strong class="text-white">Billing Software</strong> — Smart Billing Solutions</span>
+    <footer class="home-footer" id="contact">
+        <div class="container px-4 px-lg-5">
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <x-brand-logo variant="full" />
+                    <p class="mt-3 mb-0" style="max-width:380px">
+                        <strong class="text-white">Billing Software</strong> — Smart Billing Solutions.
+                        Monthly customer bills, vehicle-wise billing, fast sale entry and print-ready reports in one professional system.
+                    </p>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6>Quick Links</h6>
+                    <ul class="hf-links">
+                        <li><a href="{{ url('/') }}">Home</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#how-it-works">How It Works</a></li>
+                        @auth
+                            <li><a href="{{ route('dashboard') }}">Dashboard</a></li>
+                        @else
+                            <li><a href="{{ route('login') }}">Login</a></li>
+                        @endauth
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6>Software</h6>
+                    <ul class="hf-links">
+                        <li><a href="#features">Monthly Bills</a></li>
+                        <li><a href="#features">Vehicle Billing</a></li>
+                        <li><a href="#features">Saved Bills</a></li>
+                        <li><a href="#features">Reports</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3">
+                    <h6>Contact</h6>
+                    <ul class="hf-links hf-contact">
+                        <li><i class="fas fa-map-marker-alt"></i><span>Gulbahar # 3 Near Haji Camp Adda, Peshawar</span></li>
+                        <li><i class="fas fa-envelope"></i><a href="mailto:net3ilyas@gmail.com">net3ilyas@gmail.com</a></li>
+                        <li><i class="fas fa-phone"></i><span>0349 7871912</span></li>
+                    </ul>
+                </div>
             </div>
-            <div class="small">&copy; {{ date('Y') }} Billing Software. All Rights Reserved.</div>
+            <div class="hf-bottom d-flex flex-column flex-md-row align-items-center justify-content-between gap-2">
+                <span>&copy; {{ date('Y') }} Billing Software. All Rights Reserved.</span>
+                <span>Smart Billing Solutions</span>
+            </div>
         </div>
     </footer>
 
