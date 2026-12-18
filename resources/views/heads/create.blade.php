@@ -34,7 +34,7 @@
         <div class="card shadow-lg p-4 card-custom" style="min-width: 420px;">
 
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h4 class="fw-bold text-dark mb-0">🟡 Add Head</h4>
+                <h4 class="fw-bold text-dark mb-0"><i class="fas fa-layer-group me-2" style="color:#be123c"></i>Add Head</h4>
                 <button type="submit" id="saveBtn" form="headsForm" class="btn btn-warning-custom px-3">Save</button>
             </div>
 

@@ -3,13 +3,12 @@
 
 <head>
     <meta charset="utf-8">
-    <title>FRONTIER BILLING SYSTEM</title>
+    <title>Billing Software — Smart Billing Solutions</title>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <meta content="" name="keywords">
-    <meta content="" name="description">
+    <meta content="Billing Software — Smart Billing Solutions" name="description">
 
     <!-- Favicon -->
-    <link href="{{ asset('admin_assets/img/invoice.png') }}" rel="icon">
+    <x-brand-favicon />
 
     <!-- Google Web Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,8 +16,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Open+Sans&display=swap" rel="stylesheet">
 
     <!-- Icon Font Stylesheet -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="{{ asset('css/fontawesome.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/bootstrap-icons.css') }}" rel="stylesheet">
 
     <!-- Libraries Stylesheet -->
     <link href="{{ asset('admin_assets/lib/animate/animate.min.css') }}" rel="stylesheet">
@@ -29,132 +28,129 @@
 
     <!-- Template Stylesheet -->
     <link href="{{ asset('admin_assets/css/style.css') }}" rel="stylesheet">
+
+    <!-- Burgundy Wine Theme -->
+    <link href="{{ asset('css/theme.css') }}" rel="stylesheet">
 </head>
 
 <body>
-
-    <!-- Topbar Start -->
-    <div class="container-fluid bg-secondary top-bar wow fadeIn" data-wow-delay="0.1s">
-        <div class="row align-items-center h-100">
-            <div class="col-lg-4 text-center text-lg-start">
-
-                <h4 class="text-primary m-0">FRONTIER BILLING SYSTEM</h4>
-
-
+    <div class="theme-shell">
+        <!-- Sidebar Start -->
+        <aside class="theme-sidebar" id="themeSidebar">
+            <div class="theme-brand">
+                <a href="{{ route('dashboard') }}" class="text-decoration-none">
+                    <x-brand-logo variant="full" class="brand-logo" />
+                </a>
+                <div class="brand-name">Billing Software</div>
+                <div class="brand-tag">Smart Billing Solutions</div>
             </div>
-            <div class="col-lg-8 d-none d-lg-block">
-                <div class="row">
-                    <div class="col-lg-4">
-                        <div class="d-flex justify-content-end">
-                            <div class="flex-shrink-0 btn-square bg-primary">
-                                <i class="fa fa-phone-alt text-dark"></i>
-                            </div>
-                            <div class="ms-2">
-                                <h6 class="text-primary mb-0">Call Us</h6>
-                                <span class="text-white">0349-7871912</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-4">
-                        <div class="d-flex justify-content-end">
-                            <div class="flex-shrink-0 btn-square bg-primary">
-                                <i class="fa fa-envelope-open text-dark"></i>
-                            </div>
-                            <div class="ms-2">
-                                <h6 class="text-primary mb-0">Mail Us</h6>
-                                <span class="text-white">net3ilyas@gmail.com</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-4">
-                        <div class="d-flex justify-content-end">
-                            <div class="flex-shrink-0 btn-square bg-primary">
-                                <i class="fa fa-map-marker-alt text-dark"></i>
-                            </div>
-                            <div class="ms-2">
-                                <h6 class="text-primary mb-0">Address</h6>
-                                <span class="text-white">Peshawer</span>
-                            </div>
-                        </div>
-                    </div>
+
+            <nav class="theme-nav">
+                <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                    <i class="fas fa-gauge-high"></i> Dashboard
+                </a>
+
+                <div class="nav-section">Customers &amp; Vehicles</div>
+                <a href="{{ route('customers.index') }}" class="{{ request()->routeIs('customers.*') ? 'active' : '' }}">
+                    <i class="fas fa-users"></i> Customers List
+                </a>
+                <a href="{{ route('vehicles.create') }}" class="{{ request()->routeIs('vehicles.create') ? 'active' : '' }}">
+                    <i class="fas fa-plus-circle"></i> Add Customers &amp; Vehicle Names
+                </a>
+                <a href="{{ route('vehicles.index') }}" class="{{ request()->routeIs('vehicles.index', 'vehicles.edit') ? 'active' : '' }}">
+                    <i class="fas fa-car"></i> Vehicles &amp; Customers List
+                </a>
+                <a href="{{ route('heads.create') }}" class="{{ request()->routeIs('heads.create') ? 'active' : '' }}">
+                    <i class="fas fa-layer-group"></i> Add Heads
+                </a>
+
+                <div class="nav-section">Products</div>
+                <a href="{{ route('products.create') }}" class="{{ request()->routeIs('products.create') ? 'active' : '' }}">
+                    <i class="fas fa-plus-circle"></i> Add New Products
+                </a>
+                <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.index', 'products.edit') ? 'active' : '' }}">
+                    <i class="fas fa-boxes-stacked"></i> Products List
+                </a>
+
+                <div class="nav-section">Daily Sale</div>
+                <a href="{{ route('sales.create') }}" class="{{ request()->routeIs('sales.create') ? 'active' : '' }}">
+                    <i class="fas fa-cart-plus"></i> Add New Sale
+                </a>
+                <a href="{{ route('sales.index') }}" class="{{ request()->routeIs('sales.index', 'sales.edit') ? 'active' : '' }}">
+                    <i class="fas fa-receipt"></i> Sales List
+                </a>
+
+                <div class="nav-section">Reports</div>
+                <a href="{{ route('sales.form') }}" class="{{ request()->routeIs('sales.form', 'sales.view') ? 'active' : '' }}">
+                    <i class="fas fa-calendar-day"></i> Daily Reports Of Bills
+                </a>
+                <a href="{{ route('sales.report') }}" class="{{ request()->routeIs('sales.report') ? 'active' : '' }}">
+                    <i class="fas fa-file-invoice"></i> Generate Bills For Customer Name
+                </a>
+                <a href="{{ route('vehicle.bills') }}" class="{{ request()->routeIs('vehicle.bills') ? 'active' : '' }}">
+                    <i class="fas fa-truck"></i> Generate Bills For Vehicle Name
+                </a>
+                <a href="{{ route('saved.bills') }}" class="{{ request()->routeIs('saved.bills') ? 'active' : '' }}">
+                    <i class="fas fa-clock-rotate-left"></i> Generated Bills Saved History
+                </a>
+                <a href="{{ route('heads.report') }}" class="{{ request()->routeIs('heads.report', 'heads.edit') ? 'active' : '' }}">
+                    <i class="fas fa-chart-column"></i> Heads &amp; Products Reports
+                </a>
+
+                <div class="nav-section">Account</div>
+                <a href="{{ route('profile.edit') }}" class="{{ request()->routeIs('profile.*') ? 'active' : '' }}">
+                    <i class="fas fa-user-gear"></i> Profile
+                </a>
+            </nav>
+
+            <div class="sidebar-user">
+                <div class="fw-bold">{{ auth()->user()->name ?? 'Admin' }}</div>
+                <div class="small" style="color:#fda4af">{{ auth()->user()->email ?? '' }}</div>
+                <div class="small mt-2" style="color:#fecdd3">
+                    <i class="fa fa-phone-alt me-1"></i> 0349-7871912<br>
+                    <i class="fa fa-envelope-open me-1"></i> net3ilyas@gmail.com<br>
+                    <i class="fa fa-map-marker-alt me-1"></i> Peshawer
                 </div>
             </div>
-        </div>
-    </div>
-    <!-- Topbar End -->
+        </aside>
+        <!-- Sidebar End -->
 
-    <!-- Navbar Start -->
-    <div class="container-fluid bg-secondary px-0 wow fadeIn" data-wow-delay="0.1s">
-        <div class="nav-bar">
-            <nav class="navbar navbar-expand-lg bg-primary navbar-dark px-4 py-lg-0">
-                <h4 class="d-lg-none m-0">Menu</h4>
-                <button type="button" class="navbar-toggler me-0" data-bs-toggle="collapse"
-                    data-bs-target="#navbarCollapse">
-                    <span class="navbar-toggler-icon"></span>
+        <div class="theme-main">
+            <!-- Topbar Start -->
+            <div class="theme-topbar">
+                <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu">
+                    <i class="fas fa-bars"></i>
                 </button>
-
-                <div class="collapse navbar-collapse" id="navbarCollapse">
-                    <div class="navbar-nav me-auto">
-
-                        <!-- 🔹 Customer Dropdown -->
-                        <div class="nav-item dropdown">
-                            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Customer</a>
-                            <div class="dropdown-menu bg-light m-0">
-                                <!-- <a href="{{ route('customers.create') }}" class="dropdown-item fw-bold text-dark">Add New Customer</a>
-                                <a href="{{ route('customers.index') }}" class="dropdown-item fw-bold text-dark">Customers List</a> -->
-                                <a href="{{ route('vehicles.create') }}" class="dropdown-item fw-bold text-dark">Add Customers & Vehicle Names</a>
-                                <a href="{{ route('vehicles.index') }}" class="dropdown-item fw-bold text-dark">Vehicles & Customers List</a>
-                                <a href="{{ route('heads.create') }}" class="dropdown-item fw-bold text-dark">Add Heads</a>
-                            </div>
-                        </div>
-
-                        <!-- 🔹 Product Dropdown -->
-                        <div class="nav-item dropdown">
-                            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Product</a>
-                            <div class="dropdown-menu bg-light m-0">
-                                <a href="{{ route('products.create') }}" class="dropdown-item fw-bold text-dark">Add New Products</a>
-                                <a href="{{ route('products.index') }}" class="dropdown-item fw-bold text-dark">Products List</a>
-                            </div>
-                        </div>
-
-                        <div class="nav-item dropdown">
-                            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Daily Sale</a>
-                            <div class="dropdown-menu bg-light m-0">
-                                <a href="{{ route('sales.create') }}" class="dropdown-item fw-bold text-dark">Add New Sale</a>
-                                <a href="{{ route('sales.index') }}" class="dropdown-item fw-bold text-dark">Sales List</a>
-                            </div>
-                        </div>
-
-                        <!-- 🔹 Reports Dropdown -->
-                        <div class="nav-item dropdown">
-                            <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Reports</a>
-                            <div class="dropdown-menu bg-light m-0">
-                                <a href="{{ route('sales.form') }}" class="dropdown-item fw-bold text-dark ">Daily Reports Of Bills</a>
-                                <a href="{{ route('sales.report') }}" class="dropdown-item fw-bold text-dark">Generate Bills For Customer Name</a>
-                                <a href="{{ route('vehicle.bills') }}" class="dropdown-item fw-bold text-dark">Generate Bills For Vehicle Name</a>
-                                <a href="{{ route('saved.bills') }}" class="dropdown-item fw-bold text-dark">Generated Bills Saved History</a>
-                                <a href="{{ route('heads.report') }}" class="dropdown-item fw-bold text-dark">Heads & Products Reports</a>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <!-- 🔹 Logout Button -->
-                    <form method="POST" action="{{ route('logout') }}">
+                <x-brand-logo variant="icon" class="topbar-logo" />
+                <div>
+                    <div class="topbar-title">Billing Software</div>
+                    <div class="topbar-sub">Smart Billing Solutions</div>
+                </div>
+                <div class="ms-auto d-flex align-items-center gap-3">
+                    <span class="d-none d-md-inline text-muted small">
+                        <i class="fas fa-user-circle me-1"></i>{{ auth()->user()->name ?? 'Admin' }}
+                    </span>
+                    <form method="POST" action="{{ route('logout') }}" class="m-0">
                         @csrf
-                        <button type="submit" class="btn btn-warning rounded-pill px-4">
+                        <button type="submit" class="btn btn-primary rounded-pill px-4">
                             <i class="fas fa-sign-out-alt"></i> Logout
                         </button>
                     </form>
                 </div>
-            </nav>
+            </div>
+            <!-- Topbar End -->
+
+            <main class="theme-content">
+                {{ $slot }}
+            </main>
+
+            <footer class="theme-footer">
+                <x-brand-logo variant="icon" />
+                <span class="fw-bold" style="color:#4c0519">Billing Software</span>
+                — Smart Billing Solutions &copy; {{ date('Y') }}
+            </footer>
         </div>
     </div>
-    <!-- Navbar End -->
-
-
-
-    {{ $slot }}
 
     <!-- JavaScript Libraries -->
     <script src="{{ asset('admin_assets/js/jquery.min.js') }}"></script>
@@ -166,6 +162,12 @@
 
     <!-- Template Javascript -->
     <script src="{{ asset('admin_assets/js/main.js') }}"></script>
+
+    <script>
+        document.getElementById('sidebarToggle')?.addEventListener('click', function () {
+            document.getElementById('themeSidebar')?.classList.toggle('show');
+        });
+    </script>
 </body>
 
 </html>

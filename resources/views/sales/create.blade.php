@@ -121,7 +121,7 @@
             <div class="col-md-4">
                 <div class="card shadow-sm card-custom h-100">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h4 class="fw-bold text-dark mb-0">🟡 ADD SALE</h4>
+                        <h4 class="fw-bold text-dark mb-0"><i class="fas fa-cart-plus me-2" style="color:#be123c"></i>ADD SALE</h4>
                         <button type="submit" form="saleForm" class="btn btn-warning-custom px-3" id="saveBtn">Save Sale</button>
                     </div>
 

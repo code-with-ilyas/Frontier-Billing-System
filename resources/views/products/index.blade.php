@@ -111,7 +111,7 @@
     <div class="container mt-5">
         <div class="card-custom">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h4 class="fw-bold text-dark mb-0">🍔 Products List</h4>
+                <h4 class="fw-bold text-dark mb-0"><i class="fas fa-boxes-stacked me-2" style="color:#be123c"></i>Products List</h4>
                 <a href="{{ route('products.create') }}" class="btn btn-gold px-3">
                     <i class="fas fa-plus-circle me-1"></i> Add Product
                 </a>
@@ -177,7 +177,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center fw-bold text-muted">No products found 🍽️</td>
+                                <td colspan="8" class="text-center fw-bold text-muted">No products found</td>
                             </tr>
                         @endforelse
                     </tbody>
