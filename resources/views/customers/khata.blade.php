@@ -102,7 +102,7 @@
         </div>
 
         {{-- Date filter --}}
-        <form method="GET" action="{{ route('customers.khata', $customer) }}" class="card border-0 shadow-sm rounded-3 mt-3">
+        <form method="GET" action="{{ route('customers.khata', $customer) }}" class="card border-0 shadow-sm rounded-3 mt-3" data-live-filter data-live-target="#ledgerResults">
             <div class="card-body py-2">
                 <div class="row g-2 align-items-end">
                     <div class="col-6 col-md-3">
@@ -114,7 +114,6 @@
                         <input type="date" name="to_date" value="{{ request('to_date') }}" class="form-control form-control-sm">
                     </div>
                     <div class="col-auto">
-                        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
                         @if(request()->hasAny(['from_date', 'to_date']))
                             <a href="{{ route('customers.khata', $customer) }}" class="btn btn-outline-secondary btn-sm">Clear</a>
                         @endif
@@ -128,6 +127,7 @@
         </form>
 
         {{-- Ledger --}}
+        <div id="ledgerResults">
         <div class="card dash-card border-0 shadow-sm mt-3">
             <div class="card-header">
                 <h5>Ledger <span class="dh-sub">Every bill and payment in date order — payments always clear the oldest bill first (FIFO)</span></h5>
@@ -193,6 +193,7 @@
                                     <td class="text-center text-nowrap">
                                         @if($entry['type'] === 'payment')
                                             <a href="{{ route('payments.show', $entry['payment']) }}" class="btn btn-outline-secondary btn-sm" title="Receipt"><i class="fas fa-receipt"></i></a>
+                                            @if(auth()->user()->isAdmin())
                                             <a href="{{ route('payments.edit', $entry['payment']) }}" class="btn btn-warning btn-sm" title="Edit"><i class="fas fa-pen"></i></a>
                                             <form action="{{ route('payments.destroy', $entry['payment']) }}" method="POST" class="d-inline">
                                                 @csrf @method('DELETE')
@@ -201,6 +202,7 @@
                                                     <i class="fas fa-trash"></i>
                                                 </button>
                                             </form>
+                                            @endif
                                         @elseif($entry['type'] === 'bill')
                                             <a href="{{ route('bills.show', $entry['bill']) }}" class="btn btn-info btn-sm" title="View bill"><i class="fas fa-eye"></i></a>
                                         @endif
@@ -219,6 +221,7 @@
 
         <div class="alert mt-3 mb-0" style="background:#fff1f2;border:1px dashed #fda4af;color:#881337">
             The outstanding balance rises with every bill and falls with every payment. The system always calculates it for you — nothing to work out by hand.
+        </div>
         </div>
     </div>
 </x-master>

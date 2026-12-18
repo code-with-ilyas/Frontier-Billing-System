@@ -63,6 +63,12 @@ class CustomerController extends Controller
 
         $validated['opening_balance'] = $validated['opening_balance'] ?? 0;
 
+        // Opening balance is an admin-only figure; operators creating a
+        // customer always start from zero.
+        if (! $request->user()->isAdmin()) {
+            $validated['opening_balance'] = 0;
+        }
+
         Customer::create($validated);
 
         return redirect()->route('customers.create')

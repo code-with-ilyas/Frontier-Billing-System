@@ -50,9 +50,23 @@
                     </x-slot>
 
                     <x-slot name="content">
+                        <x-dropdown-link :href="url('/')">
+                            {{ __('Home') }}
+                        </x-dropdown-link>
+
                         <x-dropdown-link :href="route('profile.edit')">
                             {{ __('Profile') }}
                         </x-dropdown-link>
+
+                        @if(Auth::user()->isAdmin())
+                            <x-dropdown-link :href="route('settings.edit')">
+                                {{ __('Company Settings') }}
+                            </x-dropdown-link>
+
+                            <x-dropdown-link :href="route('users.index')">
+                                {{ __('Manage Users') }}
+                            </x-dropdown-link>
+                        @endif
 
                         <!-- Authentication -->
                         <form method="POST" action="{{ route('logout') }}">

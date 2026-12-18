@@ -1,4 +1,7 @@
 <x-master>
+    @php
+        $company = \App\Models\CompanySetting::current();
+    @endphp
     <style>
         .receipt-sheet { max-width: 640px; margin: 0 auto; background: #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(76,5,25,.10); overflow: hidden; }
         .receipt-head { background: linear-gradient(135deg, #4c0519, #881337); color: #fff; padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; }
@@ -22,9 +25,9 @@
             <div class="d-flex gap-2">
                 <a href="{{ route('customers.khata', $payment->customer_id) }}" class="btn btn-outline-primary btn-sm">Ledger</a>
                 <a href="{{ route('payments.create', ['customer_id' => $payment->customer_id]) }}" class="btn btn-outline-secondary btn-sm">New Payment</a>
-                <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">
+                <a href="{{ route('payments.show', [$payment, 'print' => 1]) }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
                     <i class="fas fa-print me-1"></i> Print Receipt
-                </button>
+                </a>
             </div>
         </div>
 
@@ -36,7 +39,8 @@
             <div class="receipt-sheet">
                 <div class="receipt-head">
                     <div>
-                        <h4>FRONTIER TRADERS</h4>
+                        <h4>{{ $company->business_name }}</h4>
+                        @include('partials.print-company-contact')
                         <div style="font-size:11px;color:#fecdd3;letter-spacing:2px">BILLING SOFTWARE — PAYMENT RECEIPT</div>
                     </div>
                     <div class="text-end">
@@ -92,9 +96,11 @@
                         <p><strong>Customer Signature</strong> ....................</p>
                         <p><strong>Received By</strong> ....................</p>
                     </div>
-                    <p class="text-center text-muted small mb-0 mt-3">Thank you! This receipt has been recorded in your ledger.</p>
+                    @include('partials.print-company-footer')
+                    <p class="text-center text-muted small mb-0 mt-3">This receipt has been recorded in your ledger.</p>
                 </div>
             </div>
         </div>
     </div>
+    @include('partials.print-autoclose', ['autoPrint' => request()->boolean('print')])
 </x-master>

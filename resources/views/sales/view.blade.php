@@ -1,4 +1,7 @@
 <x-master>
+    @php
+        $company = \App\Models\CompanySetting::current();
+    @endphp
     <style>
         /* ✅ Fit full card — top aligned */
         html, body {
@@ -51,6 +54,13 @@
             color: #5a4d00;
         }
 
+        @media print {
+            .theme-sidebar, .theme-topbar, .theme-footer, .no-print { display: none !important; }
+            html, body { overflow: visible !important; background: #fff !important; }
+            .container { height: auto !important; padding-top: 0 !important; }
+            .card-custom { max-height: none !important; overflow: visible !important; box-shadow: none !important; border: none !important; width: 100% !important; }
+        }
+
         /* Optional — nicer scroll inside card */
         .card-custom::-webkit-scrollbar {
             width: 8px;
@@ -63,10 +73,16 @@
     </style>
 
     <div class="container">
-        <div class="card-custom">
+        <div class="card-custom" id="dailyResults">
+            <div class="text-end mb-2 no-print">
+                <a href="{{ request()->fullUrlWithQuery(['print' => 1]) }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+                    <i class="fas fa-print me-1"></i> Print
+                </a>
+            </div>
             <!-- Company Name -->
             <div class="text-center mb-3">
-                <h1 style="font-family: 'Orbitron', sans-serif; font-weight:900;">FRONTIER TRADERS</h1>
+                <h1 style="font-family: 'Orbitron', sans-serif; font-weight:900;">{{ $company->business_name }}</h1>
+                @include('partials.print-company-contact')
                 <p class="fw-bold mb-0">{{ $customerLabel ?? '' }} — {{ request('date') }}</p>
             </div>
 
@@ -151,4 +167,6 @@
             @endif
         </div>
     </div>
+    @include('partials.print-company-footer')
+    @include('partials.print-autoclose', ['autoPrint' => request()->boolean('print')])
 </x-master>

@@ -34,10 +34,12 @@
                                 <label class="form-label fw-bold text-dark">Starting Date</label>
                                 <input type="date" name="starting_date" class="form-control form-control-sm" required>
                             </div>
+                            @if(auth()->user()->isAdmin())
                             <div class="mb-2">
                                 <label class="form-label fw-bold text-dark">Opening Balance</label>
                                 <input type="number" name="opening_balance" step="0.01" min="0" class="form-control form-control-sm" placeholder="0.00" value="{{ old('opening_balance', 0) }}">
                                 <div class="form-text">If this customer already owes money from before, enter it here — the ledger will be correct from day one.</div>
+                            @endif
                             </div>
                             <div class="d-grid mt-3">
                                 <button type="submit" class="btn btn-success btn-sm rounded-pill">

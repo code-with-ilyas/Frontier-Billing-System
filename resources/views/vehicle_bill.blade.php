@@ -1,4 +1,7 @@
 <x-master>
+    @php
+        $company = \App\Models\CompanySetting::current();
+    @endphp
     <style>
         /* ✅ Keep same clean layout */
         .light-yellow-bg {
@@ -364,9 +367,9 @@
                                         <a href="{{ route('vehicle.bills') }}" class="btn-filter btn-reset">
                                             <i class="fas fa-redo me-2"></i>Reset
                                         </a>
-                                        <button type="button" class="btn-filter btn-print" onclick="printBill()">
+                                        <a href="#" id="printBillBtn" target="_blank" rel="noopener" class="btn-filter btn-print">
                                             <i class="fas fa-print me-2"></i>Print Report
-                                        </button>
+                                        </a>
                                     </div>
                                 </div>
                             </div>
@@ -378,16 +381,18 @@
     </div>
 
     <!-- Printable Section -->
+    <div id="billResults">
     @if($sales->count() > 0 && request('vehicle_number'))
     <div id="printable-tables">
         <div class="bill-container">
             <!-- Header -->
             <div class="company-header d-flex justify-content-between align-items-center mb-4">
                 <div>
-                    <h1 style="font-family: 'Orbitron', sans-serif; font-weight:900;">FRONTIER TRADERS</h1>
+                    <h1 style="font-family: 'Orbitron', sans-serif; font-weight:900;">{{ $company->business_name }}</h1>
+                    @include('partials.print-company-contact')
                 </div>
                 <div class="text-end">
-                    <img id="print-logo" src="{{ asset('admin_assets/img/pso.png') }}" alt="PSO Logo" style="height:60px;">
+                    <img id="print-logo" src="{{ asset('admin_assets/img/pso.png') }}" alt="Company Logo" style="height:60px;{{ request('logo') === '0' ? 'display:none' : '' }}">
                 </div>
             </div>
 
@@ -499,6 +504,7 @@
                     <p><strong>Authorized Signature</strong> ....................................</p>
                 </div>
             </div>
+            @include('partials.print-company-footer')
         </div>
     </div>
 
@@ -517,6 +523,7 @@
             <div class="alert alert-info text-center">Please select a vehicle to generate report.</div>
         </div>
     @endif
+    </div>
 
     <!-- Scripts -->
     <script src="{{ asset('admin_assets/js/jquery.min.js') }}"></script>
@@ -533,21 +540,63 @@
                 });
             }
             
-            // Auto-submit when vehicle changes
-            $('#vehicle_number').on('change', function() { 
-                $('#filterForm').submit();
-            });
+            function currentFilterUrl() {
+                var url = new URL('{{ route('vehicle.bills') }}', window.location.origin);
+                var vehicle = $('#vehicle_number').val();
+                var from = $('#from_date').val();
+                var to = $('#to_date').val();
+                if (vehicle) url.searchParams.set('vehicle_number', vehicle);
+                if (from) url.searchParams.set('from_date', from);
+                if (to) url.searchParams.set('to_date', to);
+                return url;
+            }
 
-            // Auto-submit when date changes
+            function refreshPrintLink() {
+                var url = currentFilterUrl();
+                url.searchParams.set('print', '1');
+                if (!$('#include_logo').is(':checked')) url.searchParams.set('logo', '0');
+                $('#printBillBtn').attr('href', url.toString());
+            }
+
+            // Live reload of the bill area (no page refresh, no buttons)
+            function loadBill() {
+                refreshPrintLink();
+                var url = currentFilterUrl();
+                var target = document.getElementById('billResults');
+                target.style.opacity = '.45';
+                fetch(url.toString(), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(r => r.text())
+                    .then(html => {
+                        var doc = new DOMParser().parseFromString(html, 'text/html');
+                        var fresh = doc.getElementById('billResults');
+                        if (fresh) target.innerHTML = fresh.innerHTML;
+                        target.style.opacity = '';
+                        history.replaceState(null, '', url.toString());
+                    })
+                    .catch(() => { target.style.opacity = ''; });
+            }
+
+            // Live when vehicle changes
+            $('#vehicle_number').on('change', loadBill);
+
+            // Live when date changes
             $('#from_date, #to_date').on('change', function() {
                 if ($('#vehicle_number').val()) {
-                    $('#filterForm').submit();
+                    loadBill();
+                } else {
+                    refreshPrintLink();
                 }
+            });
+
+            $('#filterForm').on('submit', function(e) {
+                e.preventDefault();
+                loadBill();
             });
 
             // Toggle logo visibility
             $('#include_logo').on('change', function() {
                 $('#print-logo').toggle(this.checked);
+                refreshPrintLink();
             });
 
             // Set default dates if not set (current month)
@@ -566,14 +615,12 @@
                 $('#from_date').val(formatDate(firstDay));
                 $('#to_date').val(formatDate(today));
             }
+
+            refreshPrintLink();
         });
 
-        function printBill() {
-            const logo = document.getElementById('print-logo');
-            const checkbox = document.getElementById('include_logo');
-            if (logo) logo.style.display = checkbox.checked ? 'block' : 'none';
-            window.print();
-            setTimeout(() => { if (logo) logo.style.display = 'block'; }, 1000);
-        }
+        // Printing opens a new tab (?print=1) which auto-prints and
+        // closes itself — see partials/print-autoclose.
     </script>
+    @include('partials.print-autoclose', ['autoPrint' => request()->boolean('print')])
 </x-master>

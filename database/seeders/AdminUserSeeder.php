@@ -38,6 +38,7 @@ class AdminUserSeeder extends Seeder
             [
                 'name' => env('ADMIN_NAME', 'Frontier System Admin'),
                 'password' => Hash::make($password),
+                'role' => 'admin',
             ]
         );
 

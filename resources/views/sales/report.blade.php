@@ -1,4 +1,7 @@
 <x-master>
+    @php
+        $company = \App\Models\CompanySetting::current();
+    @endphp
     <style>
         .form-control {
             height: 45px;
@@ -426,6 +429,23 @@
                             </div>
                         </div>
 
+                        <!-- Head Selection -->
+                        <div class="col-md-4">
+                            <div class="filter-group">
+                                <label class="form-label">
+                                    <i class="fas fa-layer-group me-2"></i>Head
+                                </label>
+                                <select name="head_id" id="head_id" class="form-control filter-control searchable-select">
+                                    <option value="">All Heads</option>
+                                    @foreach($heads as $head)
+                                    <option value="{{ $head->id }}" {{ request('head_id') == $head->id ? 'selected' : '' }}>
+                                        {{ $head->head_name }}
+                                    </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+
                         <!-- Date Range -->
                         <div class="col-md-4">
                             <div class="filter-group">
@@ -434,10 +454,10 @@
                                 </label>
                                 <div class="row g-2">
                                     <div class="col-6">
-                                        <input type="date" name="from_date" class="form-control filter-control" value="{{ request('from_date') }}" placeholder="From Date">
+                                        <input type="date" name="from_date" id="from_date" class="form-control filter-control" value="{{ request('from_date') }}" placeholder="From Date">
                                     </div>
                                     <div class="col-6">
-                                        <input type="date" name="to_date" class="form-control filter-control" value="{{ request('to_date') }}" placeholder="To Date">
+                                        <input type="date" name="to_date" id="to_date" class="form-control filter-control" value="{{ request('to_date') }}" placeholder="To Date">
                                     </div>
                                 </div>
                             </div>
@@ -469,15 +489,15 @@
                                 <!-- Action Buttons -->
                                 <div class="col-md-8">
                                     <div class="action-buttons">
-                                        <button type="submit" class="btn-filter btn-apply" id="dateFilterBtn">
-                                            <i class="fas fa-filter me-2"></i>Apply Date Filter
-                                        </button>
+                                        <a href="{{ route('sales.report.export', request()->query()) }}" id="exportCsvBtn" class="btn-filter btn-reset">
+                                            <i class="fas fa-file-csv me-2"></i>Export CSV
+                                        </a>
                                         <a href="{{ route('sales.report') }}" class="btn-filter btn-reset">
                                             <i class="fas fa-redo me-2"></i>Reset All
                                         </a>
-                                        <button type="button" class="btn-filter btn-print" onclick="printBill()">
+                                        <a href="#" id="printReportBtn" target="_blank" rel="noopener" class="btn-filter btn-print">
                                             <i class="fas fa-print me-2"></i>Print Report
-                                        </button>
+                                        </a>
                                     </div>
                                 </div>
                             </div>
@@ -502,10 +522,11 @@
         <div class="bill-container">
             <div class="company-header d-flex justify-content-between align-items-center">
                 <div>
-                    <h1 style="font-family: 'Orbitron', sans-serif; font-weight:900;">FRONTIER TRADERS</h1>
+                    <h1 style="font-family: 'Orbitron', sans-serif; font-weight:900;">{{ $company->business_name }}</h1>
+                    @include('partials.print-company-contact')
                 </div>
                 <div class="text-end">
-                    <img id="print-logo" src="{{ asset('admin_assets/img/pso.png') }}" alt="PSO Logo" style="height:60px;">
+                    <img id="print-logo" src="{{ asset('admin_assets/img/pso.png') }}" alt="Company Logo" style="height:60px;{{ request('logo') === '0' ? 'display:none' : '' }}">
                 </div>
             </div>
 
@@ -628,6 +649,7 @@
                     <p><strong>Authorized Signature</strong> ....................................</p>
                 </div>
             </div>
+            @include('partials.print-company-footer')
         </div>
         @elseif(request()->hasAny(['customer_id', 'customer_name', 'vehicle_number', 'from_date', 'to_date']))
         <div class="container py-4">
@@ -685,19 +707,40 @@
                 }
             }
 
-            // Function to load sales data automatically
-            function loadSalesData() {
+            function currentFilterUrl(base) {
+                var url = new URL(base, window.location.origin);
                 var customerId = $('#customer_id').val();
                 var vehicleNumber = $('#vehicle_number').val();
+                var headId = $('#head_id').val();
+                var fromDate = $('#from_date').val();
+                var toDate = $('#to_date').val();
+                if (customerId) url.searchParams.set('customer_id', customerId);
+                if (vehicleNumber) url.searchParams.set('vehicle_number', vehicleNumber);
+                if (headId) url.searchParams.set('head_id', headId);
+                if (fromDate) url.searchParams.set('from_date', fromDate);
+                if (toDate) url.searchParams.set('to_date', toDate);
+                return url;
+            }
+
+            function refreshActionLinks() {
+                var printUrl = currentFilterUrl('{{ route('sales.report') }}');
+                printUrl.searchParams.set('print', '1');
+                if (!$('#include_logo').is(':checked')) printUrl.searchParams.set('logo', '0');
+                $('#printReportBtn').attr('href', printUrl.toString());
+                $('#exportCsvBtn').attr('href', currentFilterUrl('{{ route('sales.report.export') }}').toString());
+            }
+
+            // Function to load sales data automatically
+            function loadSalesData() {
+                refreshActionLinks();
+                var customerId = $('#customer_id').val();
 
                 // Only load data if customer is selected
                 if (customerId) {
                     $('#loadingSpinner').show();
-                    
+
                     // Build URL with current filters
-                    var url = new URL('{{ route('sales.report') }}', window.location.origin);
-                    if (customerId) url.searchParams.set('customer_id', customerId);
-                    if (vehicleNumber) url.searchParams.set('vehicle_number', vehicleNumber);
+                    var url = currentFilterUrl('{{ route('sales.report') }}');
                     
                     // Use AJAX to load data without page refresh
                     $.ajax({
@@ -760,23 +803,22 @@
                 } else {
                     $('#print-logo').hide();
                 }
+                refreshActionLinks();
             });
 
-            // Change Apply Filter button to only apply date range
-            $('#dateFilterBtn').on('click', function(e) {
-                e.preventDefault();
-                $('#filterForm').submit();
+            // Live: date + head changes reload the bill automatically
+            $('#from_date, #to_date, #head_id').on('change', function() {
+                loadSalesData();
             });
+            $('#filterForm').on('submit', function(e) {
+                e.preventDefault();
+                loadSalesData();
+            });
+            refreshActionLinks();
         });
 
-        function printBill() {
-            var logoCheckbox = document.getElementById('include_logo');
-            var logo = document.getElementById('print-logo');
-            if (logo) logo.style.display = logoCheckbox.checked ? 'block' : 'none';
-            window.print();
-            setTimeout(() => {
-                if (logo) logo.style.display = 'block';
-            }, 1000);
-        }
+        // Printing opens a new tab (?print=1) which auto-prints and
+        // closes itself — see partials/print-autoclose.
     </script>
+    @include('partials.print-autoclose', ['autoPrint' => request()->boolean('print')])
 </x-master>

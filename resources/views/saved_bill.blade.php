@@ -85,7 +85,7 @@
                 </div>
             @endif
 
-            <form method="GET" action="{{ route('saved.bills') }}" class="row g-2 align-items-end mb-4">
+            <form method="GET" action="{{ route('saved.bills') }}" class="row g-2 align-items-end mb-4" data-live-filter data-live-target="#savedBillsResults">
                 <div class="col-md-5">
                     <label class="form-label fw-bold">Search</label>
                     <input type="text" name="search" value="{{ request('search') }}" class="form-control"
@@ -100,11 +100,12 @@
                     <input type="date" name="to_date" value="{{ request('to_date') }}" class="form-control">
                 </div>
                 <div class="col-md-3 d-flex gap-2">
-                    <button type="submit" class="btn btn-gold flex-grow-1">Filter</button>
+                    <a href="{{ route('saved.bills.export') }}" data-live-href="{{ route('saved.bills.export') }}" class="btn btn-outline-primary flex-grow-1"><i class="fas fa-file-csv me-1"></i> Export CSV</a>
                     <a href="{{ route('saved.bills') }}" class="btn btn-outline-secondary flex-grow-1">Reset</a>
                 </div>
             </form>
 
+            <div id="savedBillsResults">
             <div class="row g-3 mb-4">
                 <div class="col-md-6">
                     <div class="stat-card">
@@ -144,7 +145,7 @@
                                 <td>{{ $bill->creator?->name ?? '-' }}</td>
                                 <td>
                                     <a href="{{ route('bills.show', $bill) }}" class="btn btn-sm btn-gold">View</a>
-                                    <a href="{{ route('bills.show', [$bill, 'print' => 1]) }}" class="btn btn-sm btn-outline-primary">Print</a>
+                                    <a href="{{ route('bills.show', [$bill, 'print' => 1]) }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">Print</a>
                                 </td>
                             </tr>
                         @empty
@@ -158,6 +159,7 @@
 
             <div class="mt-3">
                 {{ $bills->links('pagination::bootstrap-5') }}
+            </div>
             </div>
         </div>
     </div>

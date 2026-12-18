@@ -127,6 +127,7 @@ test('guests cannot upload or remove a profile photo', function () {
 test('deleting the account also deletes the profile photo file', function () {
     Storage::fake('public');
     $user = User::factory()->create();
+    User::factory()->create(); // second admin so the last-admin guard allows deletion
 
     $this->actingAs($user)->post('/profile/avatar', [
         'avatar' => UploadedFile::fake()->image('photo.png', 300, 300),

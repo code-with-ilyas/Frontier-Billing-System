@@ -1,7 +1,6 @@
 <x-master>
     <style>
         body {
-            overflow: hidden;
             background: linear-gradient(135deg, #e0c446ff, #ffecb3);
         }
 
@@ -48,13 +47,13 @@
         }
     </style>
 
-    <div class="container d-flex justify-content-center align-items-start vh-100">
+    <div class="container d-flex justify-content-center align-items-start">
         <div class="card shadow-lg p-4 card-custom mt-5" style="min-width: 420px;">
 
             <!-- Card Header -->
             <div class="card-header-custom mb-3">
                 <h4 class="mt-2 fw-bold text-dark mb-0">📊 DAILY REPORTS</h4>
-                <button type="submit" form="reportForm" class="btn btn-warning-custom px-3">View</button>
+                <a href="{{ route('dashboard') }}" class="btn btn-warning-custom px-3">Close</a>
             </div>
 
             <hr class="hr-heading">
@@ -76,10 +75,53 @@
                     <input type="date" name="date" id="date" class="form-control border-dark" required>
                 </div>
 
-                <div class="d-flex justify-content-end">
-                    <a href="" class="btn btn-warning-custom px-3">Close</a>
-                </div>
+                <p class="text-muted small mb-0">Pick a customer and date — the report loads automatically.</p>
             </form>
         </div>
     </div>
+
+    <div class="container mt-3" id="dailyWrap" style="display:none">
+        <div class="text-end mb-2">
+            <a href="#" id="dailyPrintBtn" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+                <i class="fas fa-print me-1"></i> Print
+            </a>
+        </div>
+        <div id="dailyResults"></div>
+    </div>
+
+    <script>
+        (function () {
+            const customer = document.getElementById('customer_id');
+            const date = document.getElementById('date');
+            const wrap = document.getElementById('dailyWrap');
+            const results = document.getElementById('dailyResults');
+            const printBtn = document.getElementById('dailyPrintBtn');
+
+            function load() {
+                if (!customer.value || !date.value) { wrap.style.display = 'none'; return; }
+                const params = new URLSearchParams({ customer_id: customer.value, date: date.value });
+                const url = `{{ route('sales.view') }}?${params.toString()}`;
+                printBtn.href = url + '&print=1';
+                results.style.opacity = '.45';
+                fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(r => r.text())
+                    .then(html => {
+                        const doc = new DOMParser().parseFromString(html, 'text/html');
+                        const fresh = doc.querySelector('#dailyResults');
+                        if (fresh) {
+                            const btn = fresh.querySelector('.no-print');
+                            if (btn) btn.remove();
+                            results.innerHTML = fresh.innerHTML;
+                            wrap.style.display = 'block';
+                        }
+                        results.style.opacity = '';
+                    })
+                    .catch(() => { results.style.opacity = ''; });
+            }
+
+            customer.addEventListener('change', load);
+            date.addEventListener('change', load);
+            document.getElementById('reportForm').addEventListener('submit', function (e) { e.preventDefault(); load(); });
+        })();
+    </script>
 </x-master>

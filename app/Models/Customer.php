@@ -92,8 +92,9 @@ class Customer extends Model
         }
 
         $amount = rtrim(rtrim(number_format($outstanding, 2), '0'), '.');
+        $business = CompanySetting::current()->business_name;
 
-        $message = "Assalam-o-Alaikum {$this->customer_name}, this is a friendly reminder from Frontier Traders. "
+        $message = "Assalam-o-Alaikum {$this->customer_name}, this is a friendly reminder from {$business}. "
             ."Your outstanding balance is Rs {$amount}. Please arrange payment at your convenience. Thank you.";
 
         return 'https://wa.me/'.$number.'?text='.rawurlencode($message);

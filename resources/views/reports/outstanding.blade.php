@@ -6,10 +6,10 @@
                 <p class="text-muted mb-0">Who owes how much — the oldest balances stand out in red. Sorted by outstanding, highest first.</p>
             </div>
             <div class="d-flex gap-2">
-                <a href="{{ route('reports.outstanding.export', request()->query()) }}" class="btn btn-outline-primary">
+                <a href="{{ route('reports.outstanding.export', request()->query()) }}" data-live-href="{{ route('reports.outstanding.export') }}" class="btn btn-outline-primary">
                     <i class="fas fa-file-csv me-1"></i> Export CSV
                 </a>
-                <a href="{{ route('reports.outstanding.print', request()->query()) }}" target="_blank" class="btn btn-primary">
+                <a href="{{ route('reports.outstanding.print', request()->query()) }}" data-live-href="{{ route('reports.outstanding.print') }}" target="_blank" rel="noopener" class="btn btn-primary">
                     <i class="fas fa-print me-1"></i> Print
                 </a>
             </div>
@@ -44,7 +44,7 @@
         </div>
 
         {{-- Filters --}}
-        <form method="GET" action="{{ route('reports.outstanding') }}" class="card border-0 shadow-sm rounded-3 mt-3">
+        <form method="GET" action="{{ route('reports.outstanding') }}" class="card border-0 shadow-sm rounded-3 mt-3" data-live-filter data-live-target="#outstandingResults">
             <div class="card-body py-2">
                 <div class="row g-2 align-items-end">
                     <div class="col-md-4">
@@ -60,7 +60,6 @@
                         <div class="form-text">Off shows advance &amp; clear customers too.</div>
                     </div>
                     <div class="col-auto">
-                        <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-filter me-1"></i> Filter</button>
                         @if($search !== '' || ! $withBalance)
                             <a href="{{ route('reports.outstanding') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
                         @endif
@@ -70,6 +69,7 @@
         </form>
 
         {{-- Report table --}}
+        <div id="outstandingResults">
         <div class="card dash-card border-0 shadow-sm mt-3">
             <div class="card-header">
                 <h5><i class="fas fa-file-invoice-dollar me-2"></i>Customer-wise Outstanding
@@ -166,6 +166,7 @@
                     {{ $rows->links('pagination::bootstrap-5') }}
                 </div>
             @endif
+        </div>
         </div>
 
         <div class="alert mt-3 mb-0" style="background:#fff1f2;border:1px dashed #fda4af;color:#881337">

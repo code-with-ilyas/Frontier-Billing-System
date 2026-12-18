@@ -372,41 +372,10 @@ class SaleController extends Controller
             'customer_id' => 'nullable|integer|exists:customers,id',
             'customer_name' => 'nullable|string|max:255',
             'vehicle_number' => 'nullable|string|max:255',
+            'head_id' => 'nullable|integer|exists:heads,id',
         ]);
 
-        $query = Sale::with(['bill', 'customer', 'head', 'product', 'vehicle']);
-        $hasFilters = false;
-
-        if ($request->filled('customer_id')) {
-            $query->where('customer_id', $request->customer_id);
-            $hasFilters = true;
-        } elseif ($request->filled('customer_name')) {
-            $name = $request->customer_name;
-            $query->where(function ($q) use ($name) {
-                $q->where('customer_name', $name)
-                    ->orWhereHas('customer', fn ($sub) => $sub->where('customer_name', $name));
-            });
-            $hasFilters = true;
-        }
-
-        if ($request->filled('vehicle_number')) {
-            $number = $request->vehicle_number;
-            $query->where(function ($q) use ($number) {
-                $q->where('vehicle_number', $number)
-                    ->orWhereHas('vehicle', fn ($sub) => $sub->where('vehicle_number', $number));
-            });
-            $hasFilters = true;
-        }
-
-        if ($request->filled('from_date')) {
-            $query->whereDate('issue_date', '>=', $request->from_date);
-            $hasFilters = true;
-        }
-
-        if ($request->filled('to_date')) {
-            $query->whereDate('issue_date', '<=', $request->to_date);
-            $hasFilters = true;
-        }
+        [$query, $hasFilters] = $this->reportQuery($request);
 
         $sales = $hasFilters
             ? $query->orderBy('issue_date', 'desc')->orderBy('id', 'desc')->get()
@@ -445,6 +414,99 @@ class SaleController extends Controller
         }
 
         return view('sales.report', compact('sales', 'totalSales', 'customers', 'heads', 'vehicles', 'bill', 'billNo', 'baqaya', 'baqayaIsRange', 'reportCustomer'));
+    }
+
+    /**
+     * Shared filter query for the customer-bill report + its CSV
+     * export, so both always show exactly the same rows.
+     *
+     * @return array{0: \Illuminate\Database\Eloquent\Builder, 1: bool}
+     */
+    private function reportQuery(Request $request): array
+    {
+        $query = Sale::with(['bill', 'customer', 'head', 'product', 'vehicle']);
+        $hasFilters = false;
+
+        if ($request->filled('customer_id')) {
+            $query->where('customer_id', $request->customer_id);
+            $hasFilters = true;
+        } elseif ($request->filled('customer_name')) {
+            $name = $request->customer_name;
+            $query->where(function ($q) use ($name) {
+                $q->where('customer_name', $name)
+                    ->orWhereHas('customer', fn ($sub) => $sub->where('customer_name', $name));
+            });
+            $hasFilters = true;
+        }
+
+        if ($request->filled('vehicle_number')) {
+            $number = $request->vehicle_number;
+            $query->where(function ($q) use ($number) {
+                $q->where('vehicle_number', $number)
+                    ->orWhereHas('vehicle', fn ($sub) => $sub->where('vehicle_number', $number));
+            });
+            $hasFilters = true;
+        }
+
+        if ($request->filled('head_id')) {
+            $query->where('head_id', $request->head_id);
+            $hasFilters = true;
+        }
+
+        if ($request->filled('from_date')) {
+            $query->whereDate('issue_date', '>=', $request->from_date);
+            $hasFilters = true;
+        }
+
+        if ($request->filled('to_date')) {
+            $query->whereDate('issue_date', '<=', $request->to_date);
+            $hasFilters = true;
+        }
+
+        return [$query, $hasFilters];
+    }
+
+    /** CSV export of the customer-bill report under current filters. */
+    public function reportExport(Request $request)
+    {
+        $this->validateDateRange($request);
+
+        $request->validate([
+            'customer_id' => 'nullable|integer|exists:customers,id',
+            'customer_name' => 'nullable|string|max:255',
+            'vehicle_number' => 'nullable|string|max:255',
+            'head_id' => 'nullable|integer|exists:heads,id',
+        ]);
+
+        [$query, $hasFilters] = $this->reportQuery($request);
+        $sales = $hasFilters
+            ? $query->orderBy('issue_date')->orderBy('id')->get()
+            : collect([]);
+
+        $filename = 'sales-report-'.now()->format('Y-m-d').'.csv';
+
+        return response()->streamDownload(function () use ($sales) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Date', 'Bill No', 'Customer', 'Vehicle', 'Head', 'Product', 'Qty', 'Rate', 'Amount']);
+            $total = 0;
+            foreach ($sales as $sale) {
+                $amount = $sale->quantity * $sale->rate;
+                $total += $amount;
+                fputcsv($out, [
+                    $sale->issue_date ? \Carbon\Carbon::parse($sale->issue_date)->format('Y-m-d') : '',
+                    $sale->bill?->bill_no ?? '',
+                    $sale->display_customer_name,
+                    $sale->display_vehicle_number ?? '',
+                    $sale->head?->head_name ?? '',
+                    $sale->product?->product_name ?? '',
+                    $sale->quantity,
+                    number_format($sale->rate, 2, '.', ''),
+                    number_format($amount, 2, '.', ''),
+                ]);
+            }
+            fputcsv($out, ['', '', '', '', '', 'TOTAL', '', '', number_format($total, 2, '.', '')]);
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv']);
     }
 
     /**

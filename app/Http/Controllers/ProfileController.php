@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -126,6 +127,13 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        // The last administrator can never delete their own account,
+        // otherwise nobody could manage users or settings.
+        if ($user->isAdmin() && User::where('role', 'admin')->count() <= 1) {
+            return Redirect::route('profile.edit')
+                ->with('error', 'You are the last administrator. Create another admin before deleting this account.');
+        }
 
         Auth::logout();
 
