@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
+use App\Models\Sale;
 use App\Models\Vehicle;
 use Illuminate\Http\Request;
 
@@ -14,7 +15,7 @@ class VehicleController extends Controller
             'search' => 'nullable|string|max:255',
         ]);
 
-        $query = Vehicle::with('customer');
+        $query = Vehicle::with('customer')->withCount('sales');
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -97,6 +98,17 @@ class VehicleController extends Controller
 
     public function destroy(Vehicle $vehicle)
     {
+        // Guard (consistent with customer/product/head guards): a vehicle
+        // referenced by sales — by FK or by the legacy number snapshot —
+        // cannot be deleted, so bill history stays intact.
+        $referenced = $vehicle->sales()->exists()
+            || Sale::where('vehicle_number', $vehicle->vehicle_number)->exists();
+
+        if ($referenced) {
+            return redirect()->route('vehicles.index')
+                ->with('error', 'This vehicle has sales and cannot be deleted.');
+        }
+
         $vehicle->delete();
 
         return redirect()->route('vehicles.index')->with('success', 'Vehicle deleted successfully.');

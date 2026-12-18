@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\BillController;
 use App\Http\Controllers\CompanySettingController;
 use App\Http\Controllers\CustomerController;
@@ -155,6 +156,12 @@ Route::middleware('auth')->group(function () {
         Route::resource('users', UserController::class)->except(['show']);
         Route::get('/settings', [CompanySettingController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [CompanySettingController::class, 'update'])->name('settings.update');
+
+        // Backups (database + files + .env) — admin only
+        Route::get('/backups', [BackupController::class, 'index'])->name('backups.index');
+        Route::post('/backups', [BackupController::class, 'store'])->name('backups.store');
+        Route::get('/backups/{filename}/download', [BackupController::class, 'download'])->name('backups.download');
+        Route::delete('/backups/{filename}', [BackupController::class, 'destroy'])->name('backups.destroy');
     });
 });
 
